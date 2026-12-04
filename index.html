@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="css/site.css?v=4">
+  <link rel="stylesheet" href="css/site.css?v=5">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -28,9 +28,18 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top">College Town Home Sales</a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#explore">Explore</a><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a>
-        <a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a>
+      <button class="icon-button menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open the section menu">
+        <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Sections">
+        <a href="#explore">Explore<span class="nav-desc">Filters, map and table</span></a>
+        <a href="#q1">Q1<span class="nav-desc">Highest median price</span></a>
+        <a href="#q2">Q2<span class="nav-desc">Mean vs median</span></a>
+        <a href="#q3">Q3<span class="nav-desc">Rank changes</span></a>
+        <a href="#q4">Q4<span class="nav-desc">Price change, 2024 to 2025</span></a>
+        <a href="#q5">Q5<span class="nav-desc">Days on market</span></a>
+        <a href="#q6">Q6<span class="nav-desc">Property tax burden</span></a>
       </nav>
       <button class="icon-button" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
         <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -61,7 +70,7 @@
         <p class="explore-note">Set the filters to see the key numbers and charts for any group of homes. The filters do not change the answers to Q1 to Q6 below, which always use the full dataset. Only sales from $10,000 to $5,000,000 are counted.</p>
 
         <div class="explore-grid">
-          <details class="filters-panel" id="filters-panel" open>
+          <details class="filters-panel" id="filters-panel">
             <summary><span>Filters</span>
               <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
@@ -132,6 +141,7 @@
               <p class="hint" id="f-copy-status" role="status" aria-live="polite"></p>
             </form>
           </details>
+          <script>document.getElementById('filters-panel').open = matchMedia('(min-width: 901px)').matches;</script>
 
           <div class="results">
             <p class="summary" id="explore-summary" role="status" aria-live="polite">Loading…</p>
@@ -280,6 +290,6 @@
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>
