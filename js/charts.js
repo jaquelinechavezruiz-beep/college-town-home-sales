@@ -2,10 +2,10 @@
 // Charts read their colors from the CSS variables, so they follow light and dark mode.
 import { usd, int, pct, days, MINUS, shortCampus, escapeHtml as h, joinList } from "./data.js";
 
-const charts = {};                     // canvas id -> Chart, so a redraw can destroy the old one
+export const charts = {};                     // canvas id -> Chart, so a redraw can destroy the old one
 let P = {};                            // current palette
 
-function readPalette() {
+export function readPalette() {
   const s = getComputedStyle(document.documentElement);
   const g = (n) => s.getPropertyValue(n).trim();
   P = { text: g("--text"), muted: g("--muted"), grid: g("--grid"), surface: g("--surface"),
@@ -17,14 +17,15 @@ function readPalette() {
   Chart.defaults.borderColor = P.grid;
 }
 
-const isNarrow = () => window.matchMedia("(max-width: 600px)").matches;
+export const palette = () => P;     // current theme colors
+export const isNarrow = () => window.matchMedia("(max-width: 600px)").matches;
 const $ = (id) => document.getElementById(id);
 
-function legend(id, items) {
+export function legend(id, items) {
   $(id).innerHTML = items.map((i) => `<li><span class="swatch" style="background:${i.color}"></span>${h(i.label)}</li>`).join("");
 }
 
-function make(id, height, config, label) {
+export function make(id, height, config, label) {
   if (charts[id]) charts[id].destroy();
   const canvas = $(id);
   const figure = canvas.closest("figure");
@@ -42,11 +43,11 @@ function make(id, height, config, label) {
 }
 
 // Options shared by every chart: title, axis titles, tooltip style, no built-in legend
-const axisUsd = (v) => {                // $500,000 on wide screens, $500K on phones
+export const axisUsd = (v) => {                // $500,000 on wide screens, $500K on phones
   if (!isNarrow()) return usd(v);
   return v >= 1e6 ? "$" + +(v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + +(v / 1e3).toFixed(0) + "K" : "$" + v;
 };
-const wrap = (name, max = 15) => {      // split a long label into lines, for phones
+export const wrap = (name, max = 15) => {      // split a long label into lines, for phones
   if (!isNarrow() || name.length <= max) return name;
   const lines = [""];
   for (const word of name.split(" ")) {
@@ -56,7 +57,7 @@ const wrap = (name, max = 15) => {      // split a long label into lines, for ph
   return lines;
 };
 
-function base({ title, xTitle, xTitleShort, yTitle, horizontal = true, tooltip, layout }) {
+export function base({ title, xTitle, xTitleShort, yTitle, horizontal = true, tooltip, layout }) {
   if (isNarrow() && xTitleShort) xTitle = xTitleShort;
   const axisTitle = (text) => ({ display: !!text, text, color: P.muted, font: { weight: 600 } });
   return {
@@ -81,7 +82,7 @@ function base({ title, xTitle, xTitleShort, yTitle, horizontal = true, tooltip, 
   };
 }
 
-const endLabel = (formatter, extra) => Object.assign({
+export const endLabel = (formatter, extra) => Object.assign({
   display: true, anchor: "end", align: "end", color: P.text, font: { weight: 600, size: 11 }, formatter,
   clip: false,
 }, extra);

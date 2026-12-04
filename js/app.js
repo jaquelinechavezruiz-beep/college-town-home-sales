@@ -1,9 +1,11 @@
 import { loadData, inScope, usd, int, escapeHtml } from "./data.js";
 import { q1, q2, q3, q4, q5, q6 } from "./questions.js";
 import { drawAll } from "./charts.js";
+import { initExplore, drawCharts as drawExplore } from "./explore.js";
 
 const $ = (id) => document.getElementById(id);
 let results = null;
+const redraw = () => { drawAll(results); drawExplore(); };
 
 // ---------- Light and dark mode ----------
 const root = document.documentElement;
@@ -23,17 +25,17 @@ $("theme-toggle").addEventListener("click", () => {
   root.dataset.theme = next;
   try { localStorage.setItem("theme", next); } catch (e) { /* the choice just is not remembered */ }
   syncToggle();
-  if (results) drawAll(results);
+  if (results) redraw();
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (!storedTheme()) { syncToggle(); if (results) drawAll(results); }
+  if (!storedTheme()) { syncToggle(); if (results) redraw(); }
 });
 syncToggle();
 
 // Redraw when the screen crosses the phone width, because the slope chart changes its labels
 let wasNarrow = matchMedia("(max-width: 600px)").matches;
 matchMedia("(max-width: 600px)").addEventListener("change", (e) => {
-  if (e.matches !== wasNarrow) { wasNarrow = e.matches; if (results) drawAll(results); }
+  if (e.matches !== wasNarrow) { wasNarrow = e.matches; if (results) redraw(); }
 });
 
 // ---------- Load the data and draw ----------
@@ -54,6 +56,7 @@ async function main() {
     results = { q1: q1(rows), q2: q2(rows), q3: q3(rows), q4: q4(rows), q5: q5(rows), q6: q6(rows) };
     fillIntro(rows);
     drawAll(results);
+    initExplore(rows);
     $("loading").hidden = true;
     document.body.classList.add("loaded");
   } catch (err) {
