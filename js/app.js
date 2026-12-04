@@ -2,6 +2,7 @@ import { loadData, inScope, usd, int, escapeHtml } from "./data.js";
 import { q1, q2, q3, q4, q5, q6 } from "./questions.js";
 import { drawAll } from "./charts.js";
 import { initExplore, drawCharts as drawExplore } from "./explore.js";
+import { initInsights } from "./insights.js";
 import { initInteractive, drawInteractive } from "./interactive.js";
 
 const $ = (id) => document.getElementById(id);
@@ -53,7 +54,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.clas
 document.addEventListener("click", (e) => {      // a tap outside the menu closes it
   if (nav.classList.contains("is-open") && !e.target.closest("#site-nav, #menu-button")) setMenu(false);
 });
-matchMedia("(min-width: 1101px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+matchMedia("(min-width: 1361px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
 
 // ---------- Load the data and draw ----------
 function fillIntro(rows) {
@@ -75,6 +76,7 @@ async function main() {
     drawAll(results);
     initExplore(rows);
     initInteractive(rows);
+    initInsights(rows, results.q3);
     $("loading").hidden = true;
     document.body.classList.add("loaded");
   } catch (err) {
