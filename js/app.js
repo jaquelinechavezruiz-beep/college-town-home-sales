@@ -79,6 +79,8 @@ async function main() {
     initInsights(rows, results.q3);
     $("loading").hidden = true;
     document.body.classList.add("loaded");
+    // Charts draw text on a canvas, so redraw once the web font has loaded
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => redraw());
   } catch (err) {
     console.error(err);
     $("loading").hidden = false;
