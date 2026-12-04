@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="css/site.css?v=10">
+  <link rel="stylesheet" href="css/site.css?v=11">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -224,6 +224,12 @@
     </section>
 
     <div id="questions" class="questions">
+      <header class="group-head" id="group-1">
+        <p class="group-kicker">Questions 1 to 6</p>
+        <h2 class="group-title">The whole dataset</h2>
+        <p class="group-text">These six answers never change with the Explore filters or the map.</p>
+      </header>
+
       <section class="question" id="q1" aria-labelledby="q1-h">
         <p class="q-label">Q1</p>
         <h2 id="q1-h">Which city has the highest median sale price?</h2>
@@ -290,11 +296,16 @@
         </figure>
       </section>
 
-      <p class="group-note" id="q-group-note"><strong>Questions 7 to 10 have their own controls.</strong> They do not use the Explore filters or the map, so choosing an area in Explore does not change them.</p>
+      <header class="group-head" id="group-2">
+        <p class="group-kicker">Questions 7 to 10</p>
+        <h2 class="group-title">You choose the settings</h2>
+        <p class="group-text">These four have their own controls. They do not use the Explore filters or the map, so choosing an area in Explore does not change them.</p>
+      </header>
 
       <section class="question" id="q7" aria-labelledby="q7-h">
         <p class="q-label">Q7</p>
         <h2 id="q7-h">For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
+        <div class="q-sticky" id="q7-controls" tabindex="-1">
         <div class="q-controls">
           <div class="field">
             <label for="q7-beds">Bedrooms (exactly this number)</label>
@@ -306,6 +317,7 @@
           </div>
         </div>
         <p class="hint" id="q7-hint" aria-live="polite"></p>
+        </div>
         <p class="answer" id="q7-answer">Loading…</p>
         <figure class="chart-card" id="q7-figure">
           <ul class="legend" id="q7-legend"></ul>
@@ -317,6 +329,7 @@
       <section class="question" id="q8" aria-labelledby="q8-h">
         <p class="q-label">Q8</p>
         <h2 id="q8-h">For a chosen price range, which city has the shortest median days on market?</h2>
+        <div class="q-sticky" id="q8-controls" tabindex="-1">
         <div class="q-controls">
           <div class="field">
             <label for="q8-min">Minimum price</label>
@@ -328,6 +341,7 @@
           </div>
         </div>
         <p class="hint" id="q8-hint" aria-live="polite"></p>
+        </div>
         <p class="answer" id="q8-answer">Loading…</p>
         <figure class="chart-card" id="q8-figure">
           <ul class="legend" id="q8-legend"></ul>
@@ -339,11 +353,13 @@
       <section class="question" id="q9" aria-labelledby="q9-h">
         <p class="q-label">Q9</p>
         <h2 id="q9-h">For a chosen city and year, how many sales were recorded in each month?</h2>
+        <div class="q-sticky" id="q9-controls" tabindex="-1">
         <div class="q-controls">
           <div class="field"><label for="q9-city">City</label><div class="select-wrap"><select id="q9-city"></select></div></div>
           <div class="field"><label for="q9-year">Year</label><div class="select-wrap"><select id="q9-year"></select></div></div>
         </div>
         <p class="hint" id="q9-hint">Uses every row with a sale date, with no price rule.</p>
+        </div>
         <p class="answer" id="q9-answer">Loading…</p>
         <figure class="chart-card" id="q9-figure">
           <ul class="legend" id="q9-legend"></ul>
@@ -355,6 +371,7 @@
       <section class="question" id="q10" aria-labelledby="q10-h">
         <p class="q-label">Q10</p>
         <h2 id="q10-h">For a chosen campus area, budget and number of bedrooms, how far from campus are the homes?</h2>
+        <div class="q-sticky" id="q10-controls" tabindex="-1">
         <div class="q-controls">
           <div class="field"><label for="q10-campus">Campus area</label><div class="select-wrap"><select id="q10-campus"></select></div></div>
           <div class="field">
@@ -367,6 +384,7 @@
           </div>
         </div>
         <p class="hint" id="q10-hint" aria-live="polite"></p>
+        </div>
         <p class="answer" id="q10-answer">Loading…</p>
         <figure class="chart-card" id="q10-figure">
           <ul class="legend" id="q10-legend"></ul>
@@ -428,6 +446,6 @@
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

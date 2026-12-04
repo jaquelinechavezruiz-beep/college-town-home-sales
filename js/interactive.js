@@ -4,6 +4,7 @@ import { usd, int, days, shortCampus, escapeHtml as h, joinList } from "./data.j
 import { q7, q8, q9, q10 } from "./questions.js";
 import { readPalette, palette, make, base, endLabel, legend, axisUsd, isNarrow, charts } from "./charts.js";
 import { updateUrl } from "./urlstate.js";
+import { addBar, setBarText } from "./stickybar.js";
 
 const $ = (id) => document.getElementById(id);
 let ROWS = [];
@@ -120,6 +121,7 @@ export function initInteractive(rows) {
     $(id).addEventListener("change", () => setRange(true));
     $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setRange(true); } });
   }
+  for (const q of ["q7", "q8", "q9", "q10"]) addBar(q, $(q + "-controls"), (slot) => $(q + "-controls").after(slot));
   drawInteractive();
 }
 
@@ -135,6 +137,7 @@ export function drawInteractive() {
 // ---------- Q7 ----------
 function draw7() {
   const P = palette();
+  setBarText("q7", state.q7 === null ? "Check the bedrooms" : plural(state.q7, "bedroom"));
   document.querySelectorAll("[data-q7]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.q7) === state.q7)));
   if (state.q7 === null) {
     setHint("q7", "Enter a whole number of bedrooms, such as 3.", true);
@@ -190,6 +193,7 @@ function rangePhrase(lo, hi) {
 function draw8(error) {
   const P = palette();
   const { q8min: lo, q8max: hi } = state;
+  setBarText("q8", error || lo === undefined ? "Check the price range" : lo === null && hi === null ? "Any price" : lo === null ? `Up to ${usd(hi)}` : hi === null ? `${usd(lo)} or more` : `${usd(lo)} to ${usd(hi)}`);
   if (error) {
     setHint("q8", error, true);
     $("q8-answer").textContent = "Enter the price range as amounts in dollars to see the answer.";
@@ -243,6 +247,7 @@ function draw9() {
   const P = palette();
   const { q9city: city, q9year: yearText } = state, year = Number(yearText);
   const r = q9(ROWS, city, year);
+  setBarText("q9", `${city}, ${year}`);
   // months the whole dataset covers, so a partly covered year is explained rather than shown as a slump
   const seen = ROWS.filter((x) => x.year !== null).map((x) => x.year * 12 + x.month - 1);
   const first = Math.min(...seen), last = Math.max(...seen);
@@ -296,6 +301,7 @@ const medianLine = { id: "medianLine", afterDatasetsDraw(chart, _a, opt) {
 function draw10(error) {
   const P = palette();
   const { q10campus: campus, q10max: budget, q10beds: beds } = state;
+  setBarText("q10", error ? "Check the settings" : `${shortCampus(campus)}, ${budget === null ? "any budget" : "up to " + usd(budget)}, ${beds}+ bedrooms`);
   if (error) {
     setHint("q10", error, true);
     $("q10-answer").textContent = "Change the settings above to see the answer.";

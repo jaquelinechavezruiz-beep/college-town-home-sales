@@ -23,6 +23,7 @@
   --fs-h3: 1.05rem;
   --fs-body: 1rem;
   --fs-note: 0.85rem;
+  --topbar-h: 57px;       /* set from the real top bar height by script */
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -42,7 +43,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h, 57px) + 8px); }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.6; }
 a { color: var(--primary); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -52,10 +53,10 @@ a { color: var(--primary); }
 
 /* ---- Top bar ---- */
 .topbar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); }
-.topbar-inner { position: relative; max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
+.topbar-inner { position: relative; max-width: 1080px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
 .brand { font-family: var(--display); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; color: var(--text); text-decoration: none; margin-right: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nav { display: flex; gap: 4px; flex-wrap: nowrap; }
-.nav a { padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.875rem; text-decoration: none; color: var(--muted); transition: background 0.15s, color 0.15s; }
+.nav { display: flex; gap: 0; flex-wrap: nowrap; }
+.nav a { padding: 6px 9px; border-radius: 999px; font-weight: 700; font-size: 0.875rem; text-decoration: none; color: var(--muted); transition: background 0.15s, color 0.15s; }
 .nav a:hover { background: var(--grid); color: var(--text); }
 .nav-desc { display: none; }
 .icon-button.menu-button { display: none; }
@@ -104,7 +105,7 @@ a { color: var(--primary); }
 .questions { max-width: 1080px; margin: 0 auto; padding: 32px 16px 16px; }
 .question { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin-bottom: 28px; }
 .q-label { display: inline-block; margin: 0 0 8px; padding: 2px 12px; border-radius: 999px; background: var(--accent); color: #1A1F2B; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em; }
-.question h2 { margin: 0 0 12px; font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; }
+.question h2 { margin: 0 0 12px; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; }
 .answer { font-size: 1.05rem; max-width: 62rem; margin: 0 0 20px; }
 .answer strong { color: var(--text); }
 .chart-card { margin: 0; border-top: 1px solid var(--border); padding-top: 16px; }
@@ -125,7 +126,7 @@ a { color: var(--primary); }
   .brand { font-size: 1rem; }
   .hero { padding: 32px 16px 28px; }
   .question { padding: 18px 14px; border-radius: 10px; }
-  .question h2 { font-size: 1.3rem; }
+  .question h2 { font-size: 1.2rem; }
   .stats dd { font-size: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
@@ -139,7 +140,7 @@ a { color: var(--primary); }
 .explore-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
 .results { min-width: 0; }
 
-.filters-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; position: sticky; top: 76px; }
+.filters-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; position: sticky; top: calc(var(--topbar-h) + 16px); max-height: calc(100vh - var(--topbar-h) - 32px); overflow-y: auto; overscroll-behavior: contain; }
 .filters-panel summary { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 1.05rem; list-style: none; cursor: default; margin-bottom: 14px; }
 .filters-panel summary::-webkit-details-marker { display: none; }
 .filters-panel:not([open]) > .filters { display: none; }   /* for browsers that do not hide a closed panel by themselves */
@@ -326,7 +327,7 @@ th[aria-sort="ascending"] .sort-btn, th[aria-sort="descending"] .sort-btn { colo
 .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .chart-card[hidden] { display: none; }
 
-.group-note { margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface); font-size: 0.95rem; }
+.group-note-unused { margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface); font-size: 0.95rem; }
 .q-controls .select-wrap { width: 100%; }
 
 .prose { max-width: 70ch; }
@@ -349,3 +350,32 @@ h1, h2, h3 { font-family: var(--display); }
 body { font-weight: 400; -webkit-font-smoothing: antialiased; }
 .prose h3, .insight-title, .chart-title { font-weight: 700; letter-spacing: -0.005em; }
 .note, .hint, .card-sub, .cmp-sub, .pager-info, .legend, .footer { font-weight: 400; }
+
+/* ================= Round 2: groups and sticky controls ================= */
+.group-head { margin: 48px 0 20px; padding-top: 24px; border-top: 2px solid var(--border); }
+.group-kicker { margin: 0 0 4px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.group-title { margin: 0 0 6px; font-size: 1.9rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+.group-text { margin: 0; max-width: 46rem; color: var(--muted); }
+@media (max-width: 600px) { .group-head { margin-top: 36px; } .group-title { font-size: 1.55rem; } }
+.explore h2, .group-title, .question h2 { scroll-margin-top: calc(var(--topbar-h) + 8px); }
+
+.q-sticky { outline: none; }
+.q-sticky .q-controls { margin-top: 4px; }
+.bar-slot { display: none; }
+
+/* Wide screens: the Q7 to Q10 controls stay pinned at the top of their card while the chart is read */
+@media (min-width: 901px) and (min-height: 640px) {
+  .q-sticky { position: sticky; top: var(--topbar-h); z-index: 4; background: var(--surface); margin: 0 -28px 12px; padding: 12px 28px 8px; border-bottom: 1px solid var(--border); }
+  .q-sticky .hint:empty { min-height: 0; }
+}
+
+/* Phones and tablets: a slim bar with the current settings that jumps back to the controls */
+@media (max-width: 900px) {
+  .bar-slot { display: block; position: sticky; top: var(--topbar-h); height: 0; z-index: 6; }
+  .bar-btn { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 6px 14px rgba(0,0,0,0.12); cursor: pointer; text-align: left; }
+  .bar-btn[hidden] { display: none; }
+  .bar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-change { flex: none; color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .bar-btn:hover { background: var(--grid); }
+  .q-sticky, .filters-panel { scroll-margin-top: calc(var(--topbar-h) + 8px); }
+}
