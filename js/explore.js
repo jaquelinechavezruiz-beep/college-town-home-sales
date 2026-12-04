@@ -325,10 +325,14 @@ const bandRange = (b, isLast) => {                   // exact dollars, both ends
 function drawHistogram(P, emptyAll) {
   if (emptyAll) {
     const c = window.Chart && Chart.getChart("hist-chart"); if (c) c.destroy();
-    $("hist-note").textContent = "";
+    $("hist-chart").parentElement.hidden = true;
+    const fig = $("hist-chart").closest("figure");
+    if (!fig.querySelector(".chart-title")) { const t = document.createElement("h3"); t.className = "chart-title"; t.textContent = "How many sales at each price"; fig.prepend(t); }
+    $("hist-note").textContent = "No sales match the current filters, so there are no prices to count. Loosen a filter or use Reset.";
     $("hist-legend").innerHTML = "";
     return;
   }
+  $("hist-chart").parentElement.hidden = false;
   const bins = histogramBins(current.map((r) => r.price));
   const last = bins.at(-1);
   legend("hist-legend", [{ color: P.primary, label: "Sales in each price band" }]);

@@ -114,3 +114,18 @@ export function q8(rows, pmin, pmax) {
   })).sort((a, b) => a.median - b.median || a.name.localeCompare(b.name));
   return { list, fastest: list.length ? topTies(list, "median", -1) : [], slowest: list.length ? topTies(list, "median", 1) : [], nRows: valid.length };
 }
+
+// Q9. Sales per month for one city and year. Uses every row with a sale date (no price rule).
+export function q9(rows, city, year) {
+  const counts = Array(12).fill(0);
+  for (const r of rows) if (r.cityState === city && r.year === year) counts[r.month - 1]++;
+  const total = sum(counts), top = Math.max(...counts);
+  return { counts, total, top, peaks: total ? counts.map((c, i) => (c === top ? i + 1 : 0)).filter(Boolean) : [], emptyMonths: counts.filter((c) => c === 0).length };
+}
+
+// Q10. Median distance to campus for one campus area, a maximum budget and a minimum number of bedrooms.
+export function q10(rows, campus, budget, minBeds) {
+  const valid = rows.filter((r) => inScope(r) && r.campus === campus && r.miles !== null && r.price <= budget && r.beds !== null && r.beds >= minBeds);
+  const miles = valid.map((r) => r.miles);
+  return { n: valid.length, median: valid.length ? median(miles) : null, miles, min: valid.length ? Math.min(...miles) : null, max: valid.length ? Math.max(...miles) : null };
+}

@@ -1,7 +1,7 @@
 // Q7 to Q10: questions whose answers depend on settings a visitor chooses.
 // Every change recalculates the written answer and redraws the chart from the data.
-import { usd, int, days, escapeHtml as h, joinList } from "./data.js";
-import { q7, q8 } from "./questions.js";
+import { usd, int, days, shortCampus, escapeHtml as h, joinList } from "./data.js";
+import { q7, q8, q9, q10 } from "./questions.js";
 import { readPalette, palette, make, base, endLabel, legend, axisUsd, isNarrow, charts } from "./charts.js";
 import { updateUrl } from "./urlstate.js";
 
@@ -9,8 +9,13 @@ const $ = (id) => document.getElementById(id);
 let ROWS = [];
 
 const DEFAULTS = { q7: 3, q8min: 300000, q8max: 500000 };
-const KEYS = ["q7", "q8min", "q8max"];
-const state = { q7: DEFAULTS.q7, q8min: DEFAULTS.q8min, q8max: DEFAULTS.q8max };
+Object.assign(DEFAULTS, { q9city: "Gainesville, FL", q9year: "2025", q10campus: "University of Michigan", q10max: 500000, q10beds: 3 });
+const KEYS = ["q7", "q8min", "q8max", "q9city", "q9year", "q10campus", "q10max", "q10beds"];
+const state = { q7: DEFAULTS.q7, q8min: DEFAULTS.q8min, q8max: DEFAULTS.q8max, q9city: DEFAULTS.q9city, q9year: DEFAULTS.q9year,
+  q10campus: DEFAULTS.q10campus, q10max: DEFAULTS.q10max, q10beds: DEFAULTS.q10beds };
+let CITIES = [], CAMPUSES = [], YEARS = [];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const plural = (n, word) => `${int(n)} ${word}${n === 1 ? "" : "s"}`;
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -37,6 +42,11 @@ function setHint(id, text, isError = false) {
 // ---------- Settings in the page address ----------
 function readUrl() {
   const p = new URLSearchParams(location.search);
+  if (CITIES.includes(p.get("q9city"))) state.q9city = p.get("q9city");
+  if (YEARS.includes(p.get("q9year"))) state.q9year = p.get("q9year");
+  if (CAMPUSES.includes(p.get("q10campus"))) state.q10campus = p.get("q10campus");
+  if (p.has("q10max")) { const a = parseAmount(p.get("q10max")); if (!a.error) state.q10max = a.value; }
+  if (/^\d+$/.test(p.get("q10beds") ?? "")) state.q10beds = Number(p.get("q10beds"));
   const beds = p.get("q7");
   if (beds !== null && /^\d+$/.test(beds)) state.q7 = Number(beds);
   for (const [key, field] of [["q8min", "q8min"], ["q8max", "q8max"]]) {
@@ -50,13 +60,38 @@ function writeUrl() {
   if (state.q7 !== DEFAULTS.q7) params.push(["q7", state.q7]);
   if (state.q8min !== DEFAULTS.q8min) params.push(["q8min", state.q8min === null ? "" : state.q8min]);
   if (state.q8max !== DEFAULTS.q8max) params.push(["q8max", state.q8max === null ? "" : state.q8max]);
+  for (const k of ["q9city", "q9year", "q10campus", "q10beds"]) if (state[k] !== null && state[k] !== DEFAULTS[k]) params.push([k, state[k]]);
+  if (state.q10max !== DEFAULTS.q10max) params.push(["q10max", state.q10max === null ? "" : state.q10max]);
   updateUrl(KEYS, params);
 }
 
 // ---------- Setup ----------
 export function initInteractive(rows) {
   ROWS = rows;
+  CITIES = [...new Set(rows.map((r) => r.cityState))].sort();
+  CAMPUSES = [...new Set(rows.map((r) => r.campus))].sort();
+  YEARS = [...new Set(rows.filter((r) => r.year !== null).map((r) => String(r.year)))].sort();
   readUrl();
+  const fill = (id, list, label) => { $(id).innerHTML = list.map((v) => `<option value="${h(v)}">${h(label ? label(v) : v)}</option>`).join(""); };
+  fill("q9-city", CITIES); fill("q9-year", YEARS); fill("q10-campus", CAMPUSES);
+  $("q9-city").value = state.q9city; $("q9-year").value = state.q9year; $("q10-campus").value = state.q10campus;
+  $("q10-max").value = fmtInput(state.q10max); $("q10-beds").value = state.q10beds;
+  for (const [id, key] of [["q9-city", "q9city"], ["q9-year", "q9year"], ["q10-campus", "q10campus"]]) {
+    $(id).addEventListener("change", () => { state[key] = $(id).value; writeUrl(); key.startsWith("q9") ? draw9() : draw10(); });
+  }
+  const setQ10 = (commit) => {
+    const a = parseAmount($("q10-max").value), raw = $("q10-beds").value.trim(), n = Number(raw);
+    if (a.error) { state.q10max = undefined; draw10(a.error); return; }
+    if (raw === "" || !Number.isInteger(n) || n < 0) { state.q10max = a.value; state.q10beds = null; draw10("Enter a whole number of bedrooms, such as 3."); return; }
+    state.q10max = a.value; state.q10beds = n;
+    if (commit) $("q10-max").value = fmtInput(a.value);
+    writeUrl(); draw10();
+  };
+  for (const id of ["q10-max", "q10-beds"]) {
+    $(id).addEventListener("input", debounce(() => setQ10(false), 300));
+    $(id).addEventListener("change", () => setQ10(true));
+    $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setQ10(true); } });
+  }
   $("q7-beds").value = state.q7;
   $("q8-min").value = fmtInput(state.q8min);
   $("q8-max").value = fmtInput(state.q8max);
@@ -93,6 +128,8 @@ export function drawInteractive() {
   readPalette();
   draw7();
   draw8();
+  draw9();
+  draw10();
 }
 
 // ---------- Q7 ----------
@@ -161,7 +198,7 @@ function draw8(error) {
   }
   if (lo !== null && hi !== null && lo > hi) {
     setHint("q8", "The minimum price is higher than the maximum, so no sales can match.", true);
-    $("q8-answer").textContent = "The minimum price is higher than the maximum, so no sales can match.";
+    $("q8-answer").textContent = "Change the price range above to see the answer.";
     hideFigure("q8", true);
     return;
   }
@@ -199,4 +236,100 @@ function draw8(error) {
     labels: r.list.map((c) => c.name),
     datasets: [{ data: r.list.map((c) => c.median), borderRadius: 3, backgroundColor: r.list.map((c) => (win.has(c.name) ? P.accent : P.quiet)) }],
   }, options: o }, `Bar chart of median days on market for each city for homes ${rangePhrase(lo, hi)}. Shortest: ${fast.map((c) => c.name).join(", ")} at ${days(fast[0].median)} days.`);
+}
+
+// ---------- Q9: line chart, sales per month ----------
+function draw9() {
+  const P = palette();
+  const { q9city: city, q9year: yearText } = state, year = Number(yearText);
+  const r = q9(ROWS, city, year);
+  // months the whole dataset covers, so a partly covered year is explained rather than shown as a slump
+  const seen = ROWS.filter((x) => x.year !== null).map((x) => x.year * 12 + x.month - 1);
+  const first = Math.min(...seen), last = Math.max(...seen);
+  const outside = r.counts.map((_, i) => year * 12 + i < first || year * 12 + i > last);
+  const nOut = outside.filter(Boolean).length;
+  if (!r.total) {
+    $("q9-answer").textContent = `No sales with a sale date in ${year} were recorded for ${city}, so no month can be named.`;
+    hideFigure("q9", true);
+    return;
+  }
+  hideFigure("q9", false);
+  const peakNames = r.peaks.map((m) => MONTH_NAMES[m - 1]);
+  $("q9-answer").innerHTML =
+    `<strong>${h(city)}</strong> recorded <strong>${int(r.total)} sales</strong> in ${year}. ` +
+    (r.peaks.length === 1
+      ? `<strong>${peakNames[0]}</strong> had the most, with <strong>${int(r.top)}</strong> sales.`
+      : `<strong>${joinList(peakNames)}</strong> tie for the most, with <strong>${int(r.top)}</strong> sales each.`) +
+    (nOut ? ` The data only covers ${MONTH_NAMES[first % 12]} ${Math.floor(first / 12)} to ${MONTH_NAMES[last % 12]} ${Math.floor(last / 12)}, so ${nOut} ${nOut === 1 ? "month" : "months"} of ${year} cannot have sales.` : "");
+  $("q9-note").textContent = `Counts every row with a sale date in ${year} for ${city}, whatever its price. The ${int(r.total)} sales are the 12 monthly counts added together; months with no sales show 0.`;
+  legend("q9-legend", [{ color: P.accent, label: r.peaks.length > 1 ? "Busiest months (tied)" : "Busiest month" }, { color: P.primary, label: "Other months" }]);
+  const narrow = isNarrow(), pk = new Set(r.peaks.map((m) => m - 1));
+  const o = base({ title: `Sales per month in ${city}, ${year}`, xTitle: "Month of sale", yTitle: narrow ? "Sales" : "Number of sales", horizontal: false,
+    tooltip: { callbacks: { title: (items) => `${MONTH_NAMES[items[0].dataIndex]} ${year}`, label: (c) => `${int(c.parsed.y)} ${c.parsed.y === 1 ? "sale" : "sales"}` } } });
+  o.scales.x = { title: o.scales.x.title, grid: { display: false }, ticks: { color: P.muted, autoSkip: false, maxRotation: 0, font: { size: narrow ? 10 : 12 } } };
+  o.scales.y = { title: o.scales.y.title, beginAtZero: true, grace: "12%", grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
+  o.plugins.datalabels = endLabel((v) => int(v), { align: "top", anchor: "end", offset: 2, font: { weight: 600, size: narrow ? 9 : 11 },
+    display: (ctx) => !narrow || pk.has(ctx.dataIndex) });
+  make("q9-chart", narrow ? 320 : 380, { type: "line", data: {
+    labels: MONTHS,
+    datasets: [{ data: r.counts, borderColor: P.primary, backgroundColor: P.primary, borderWidth: 2.5, tension: 0, pointRadius: r.counts.map((_, i) => (pk.has(i) ? 7 : 4)),
+      pointBackgroundColor: r.counts.map((_, i) => (pk.has(i) ? P.accent : P.primary)), pointBorderColor: r.counts.map((_, i) => (pk.has(i) ? P.accent : P.primary)) }],
+  }, options: o }, `Line chart of sales per month in ${city} in ${year}. Busiest: ${peakNames.join(", ")} with ${r.top} sales. Total ${r.total}.`);
+}
+
+// ---------- Q10: histogram of distance to campus ----------
+const medianLine = { id: "medianLine", afterDatasetsDraw(chart, _a, opt) {
+  if (!opt || opt.step === undefined) return;
+  const { ctx, chartArea: a, scales: { x } } = chart;
+  const stepPx = chart.data.labels.length > 1 ? x.getPixelForValue(1) - x.getPixelForValue(0) : a.right - a.left;
+  const px = x.getPixelForValue(0) + (opt.value / opt.step - 0.5) * stepPx;
+  ctx.save();
+  ctx.strokeStyle = opt.color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = opt.color; ctx.font = "700 12px 'Open Sans', sans-serif";
+  const text = opt.label, w = ctx.measureText(text).width;
+  const tx = px + 6 + w > a.right ? px - 6 - w : px + 6;
+  ctx.fillText(text, tx, a.top + 12);
+  ctx.restore();
+} };
+
+function draw10(error) {
+  const P = palette();
+  const { q10campus: campus, q10max: budget, q10beds: beds } = state;
+  if (error) {
+    setHint("q10", error, true);
+    $("q10-answer").textContent = "Change the settings above to see the answer.";
+    hideFigure("q10", true);
+    return;
+  }
+  const over = budget !== null && budget > 5000000;
+  setHint("q10", over ? "Only sales up to $5,000,000 are counted, whatever amount you type." : "A sale counts when its price is at or below the budget and it has at least this many bedrooms. Leave the budget empty for no limit.");
+  const r = q10(ROWS, campus, budget === null ? Infinity : budget, beds);
+  const where = `${h(shortCampus(campus))}`;
+  const cond = `priced at ${budget === null ? "any amount up to $5,000,000" : usd(Math.min(budget, 5000000)) + " or less"} with ${plural(beds, "bedroom")} or more`;
+  if (!r.n) {
+    $("q10-answer").innerHTML = `No sales near ${where} are ${cond}, so there is no median distance. Try a higher budget or fewer bedrooms.`;
+    hideFigure("q10", true);
+    return;
+  }
+  hideFigure("q10", false);
+  $("q10-answer").innerHTML = `Near <strong>${where}</strong>, the median distance to campus is <strong>${days(r.median)} miles</strong>, from <strong>${plural(r.n, "sale")}</strong> ${cond}. ` +
+    `They range from ${days(r.min)} to ${days(r.max)} miles.` + (r.n < 10 ? ` With only ${plural(r.n, "sale")}, this median can change a lot with one sale.` : "");
+  $("q10-note").textContent = `Each bar counts the matching sales whose distance falls in that band (a band includes its lower end). The dashed line is the median, ${days(r.median)} miles. Only sales priced from $10,000 to $5,000,000 are used.`;
+  legend("q10-legend", [{ color: P.primary, label: "Sales in each distance band" }, { color: P.accent, label: "Median distance" }]);
+  const span = r.max;
+  const step = [0.1, 0.25, 0.5, 1, 2, 5].find((s) => span / s <= 14) || 10;
+  const nBins = Math.floor(r.max / step) + 1, counts = Array(nBins).fill(0);
+  for (const m of r.miles) counts[Math.floor(m / step)]++;
+  const dec = step < 0.25 ? 1 : step < 1 ? 2 : 0, f = (v) => v.toFixed(step === 0.25 ? 2 : dec);
+  const labels = counts.map((_, i) => `${f(i * step)}\u2013${f((i + 1) * step)}`);
+  const narrow = isNarrow();
+  const o = base({ title: `Distance to campus, ${shortCampus(campus)} homes that match`, xTitle: "Miles to campus", yTitle: narrow ? "Sales" : "Number of sales", horizontal: false,
+    tooltip: { callbacks: { title: (items) => `${labels[items[0].dataIndex]} miles`, label: (c) => `${int(c.parsed.y)} ${c.parsed.y === 1 ? "sale" : "sales"}` } } });
+  o.animation = false;
+  o.scales.x = { title: o.scales.x.title, grid: { display: false }, ticks: { color: P.muted, autoSkip: true, maxRotation: 50, minRotation: narrow ? 50 : 0, font: { size: narrow ? 10 : 11 } } };
+  o.scales.y = { title: o.scales.y.title, beginAtZero: true, grace: "8%", grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
+  o.plugins.medianLine = { step, value: r.median, color: P.accent, label: `Median ${days(r.median)} mi` };
+  const cfg = { type: "bar", data: { labels, datasets: [{ data: counts, backgroundColor: P.primary, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }] }, options: o, plugins: [medianLine] };
+  make("q10-chart", narrow ? 330 : 380, cfg, `Histogram of the distance to campus for ${r.n} matching sales near ${shortCampus(campus)}. Median ${days(r.median)} miles.`);
 }

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="css/site.css?v=6">
+  <link rel="stylesheet" href="css/site.css?v=7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -42,6 +42,8 @@
         <a href="#q6">Q6<span class="nav-desc">Property tax burden</span></a>
         <a href="#q7">Q7<span class="nav-desc">Lowest price by bedrooms</span></a>
         <a href="#q8">Q8<span class="nav-desc">Fastest sales by price range</span></a>
+        <a href="#q9">Q9<span class="nav-desc">Sales per month</span></a>
+        <a href="#q10">Q10<span class="nav-desc">Distance to campus</span></a>
       </nav>
       <button class="icon-button" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
         <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -286,6 +288,8 @@
         </figure>
       </section>
 
+      <p class="group-note" id="q-group-note"><strong>Questions 7 to 10 have their own controls.</strong> They do not use the Explore filters or the map, so choosing an area in Explore does not change them.</p>
+
       <section class="question" id="q7" aria-labelledby="q7-h">
         <p class="q-label">Q7</p>
         <h2 id="q7-h">For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
@@ -329,6 +333,45 @@
           <figcaption class="note" id="q8-note"></figcaption>
         </figure>
       </section>
+
+      <section class="question" id="q9" aria-labelledby="q9-h">
+        <p class="q-label">Q9</p>
+        <h2 id="q9-h">For a chosen city and year, how many sales were recorded in each month?</h2>
+        <div class="q-controls">
+          <div class="field"><label for="q9-city">City</label><div class="select-wrap"><select id="q9-city"></select></div></div>
+          <div class="field"><label for="q9-year">Year</label><div class="select-wrap"><select id="q9-year"></select></div></div>
+        </div>
+        <p class="hint" id="q9-hint">Uses every row with a sale date, with no price rule.</p>
+        <p class="answer" id="q9-answer">Loading…</p>
+        <figure class="chart-card" id="q9-figure">
+          <ul class="legend" id="q9-legend"></ul>
+          <div class="chart-box"><canvas id="q9-chart" role="img"></canvas></div>
+          <figcaption class="note" id="q9-note"></figcaption>
+        </figure>
+      </section>
+
+      <section class="question" id="q10" aria-labelledby="q10-h">
+        <p class="q-label">Q10</p>
+        <h2 id="q10-h">For a chosen campus area, budget and number of bedrooms, how far from campus are the homes?</h2>
+        <div class="q-controls">
+          <div class="field"><label for="q10-campus">Campus area</label><div class="select-wrap"><select id="q10-campus"></select></div></div>
+          <div class="field">
+            <label for="q10-max">Maximum budget</label>
+            <input id="q10-max" type="text" inputmode="numeric" autocomplete="off" placeholder="No maximum" value="500,000">
+          </div>
+          <div class="field">
+            <label for="q10-beds">Minimum bedrooms</label>
+            <input id="q10-beds" type="number" min="0" step="1" inputmode="numeric" value="3">
+          </div>
+        </div>
+        <p class="hint" id="q10-hint" aria-live="polite"></p>
+        <p class="answer" id="q10-answer">Loading…</p>
+        <figure class="chart-card" id="q10-figure">
+          <ul class="legend" id="q10-legend"></ul>
+          <div class="chart-box"><canvas id="q10-chart" role="img"></canvas></div>
+          <figcaption class="note" id="q10-note"></figcaption>
+        </figure>
+      </section>
     </div>
   </main>
 
@@ -336,6 +379,6 @@
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
-  <script type="module" src="js/app.js?v=6"></script>
+  <script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>
