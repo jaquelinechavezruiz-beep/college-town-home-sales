@@ -11,7 +11,7 @@ export function readPalette() {
   P = { text: g("--text"), muted: g("--muted"), grid: g("--grid"), surface: g("--surface"),
         border: g("--border"), quiet: g("--quiet"), primary: g("--primary"),
         accent: g("--accent"), accent2: g("--accent2"), negative: g("--negative") };
-  Chart.defaults.font.family = '"Open Sans", system-ui, sans-serif';
+  Chart.defaults.font.family = '"Inter", system-ui, sans-serif';
   Chart.defaults.font.size = 12;
   Chart.defaults.color = P.muted;
   Chart.defaults.borderColor = P.grid;

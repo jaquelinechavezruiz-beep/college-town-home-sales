@@ -286,7 +286,7 @@ const medianLine = { id: "medianLine", afterDatasetsDraw(chart, _a, opt) {
   ctx.save();
   ctx.strokeStyle = opt.color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
   ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
-  ctx.setLineDash([]); ctx.fillStyle = opt.color; ctx.font = "700 12px 'Open Sans', sans-serif";
+  ctx.setLineDash([]); ctx.fillStyle = opt.color; ctx.font = "700 12px Inter, system-ui, sans-serif";
   const text = opt.label, w = ctx.measureText(text).width;
   const tx = px + 6 + w > a.right ? px - 6 - w : px + 6;
   ctx.fillText(text, tx, a.top + 12);
