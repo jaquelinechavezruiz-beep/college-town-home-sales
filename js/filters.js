@@ -8,7 +8,7 @@ export const FEATURES = ["any", "yes", "no", "unknown"];   // blank in the data 
 export function defaultState(bounds) {
   return { areaType: "", areaName: "", level: "campus", year: "", beds: "",
            pmin: null, pmax: null, dmin: bounds.min, dmax: bounds.max,
-           basement: "any", fireplace: "any" };
+           basement: "any", fireplace: "any", cmpA: "", cmpB: "" };
 }
 
 // Distances are stored with one decimal, so compare in tenths of a mile to avoid float noise
@@ -51,6 +51,8 @@ export function toQuery(f, bounds) {
   if (f.dmax !== bounds.max) p.set("dmax", f.dmax);
   if (f.basement !== "any") p.set("basement", f.basement);
   if (f.fireplace !== "any") p.set("fireplace", f.fireplace);
+  if (f.cmpA) p.set("a", f.cmpA);                      // the two areas being compared
+  if (f.cmpB) p.set("b", f.cmpB);
   return p;
 }
 
@@ -72,6 +74,9 @@ export function fromQuery(search, lists, bounds) {
   if (dmin !== null) f.dmin = clampD(Math.round(dmin * 10) / 10);
   if (dmax !== null) f.dmax = clampD(Math.round(dmax * 10) / 10);
   if (f.dmin > f.dmax) [f.dmin, f.dmax] = [f.dmax, f.dmin];
+  const known = [...lists.campuses, ...lists.cities];
+  if (known.includes(p.get("a"))) f.cmpA = p.get("a");
+  if (known.includes(p.get("b"))) f.cmpB = p.get("b");
   for (const key of ["basement", "fireplace"]) if (FEATURES.includes(p.get(key))) f[key] = p.get(key);
   return f;
 }
