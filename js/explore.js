@@ -38,7 +38,8 @@ export function initExplore(rows) {
   state = fromQuery(location.search, LISTS, BOUNDS);
   syncControls();
   bindControls();
-  refresh();
+  buildTableHead();
+  refresh(true);                           // keep the page number from a shared link
 }
 
 function fillAreaSelect() {
@@ -112,7 +113,7 @@ function bindControls() {
     refresh();
   });
   for (const [id, key, def] of [["cmp-a", "cmpA", 0], ["cmp-b", "cmpB", 1]]) {
-    $(id).addEventListener("change", (e) => { state[key] = e.target.value === DEFAULT_PAIR[def] ? "" : e.target.value; refresh(); });
+    $(id).addEventListener("change", (e) => { state[key] = e.target.value === DEFAULT_PAIR[def] ? "" : e.target.value; refresh(true); });
   }
   $("f-year").addEventListener("change", (e) => { state.year = e.target.value; refresh(); });
   $("f-beds").addEventListener("change", (e) => { state.beds = e.target.value; refresh(); });
@@ -158,7 +159,7 @@ function bindControls() {
 
   for (const name of ["basement", "fireplace", "level"]) {
     document.querySelectorAll(`input[name="${name}"]`).forEach((r) =>
-      r.addEventListener("change", () => { state[name] = r.value; refresh(); }));
+      r.addEventListener("change", () => { state[name] = r.value; refresh(name === "level"); }));
   }
 
   const reset = () => { state = defaultState(BOUNDS); syncControls(); refresh(); };
@@ -199,7 +200,8 @@ function priceHint() {
 }
 
 let current = [];
-export function refresh() {
+export function refresh(keepPage = false) {
+  if (!keepPage) state.page = 1;          // any filter change goes back to the first page of the table
   writeUrl();
   priceHint();
   current = applyFilters(SCOPE, state);
@@ -209,6 +211,7 @@ export function refresh() {
   $("explore-cards").classList.toggle("is-empty", empty);
   updateMapView();
   renderCompare();
+  renderTable();
   drawCharts();
 }
 
@@ -417,4 +420,75 @@ function renderCompare() {
   $("cmp-note").textContent = (a === b ? "Choose two different areas to compare. " : "") +
     (none ? "One of the areas has no sales that match the filters. " : "") +
     `Uses the sales that match every filter except Campus area or city (${int(rows.length)} sales).`;
+}
+
+// ---------- Sortable table ----------
+const PAGE_SIZE = 25;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDate = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
+// type: how a column sorts and how its direction is described. hide: columns dropped on small screens
+const COLS = [
+  { key: "city", label: "City", get: (r) => r.cityState, type: "text" },
+  { key: "campus", label: "Campus area", get: (r) => r.campus, show: (r) => shortCampus(r.campus), type: "text", hide: "hide-sm", wrap: true },
+  { key: "date", label: "Sale date", get: (r) => r.saleDate, fmt: fmtDate, type: "date" },
+  { key: "price", label: "Sale price", get: (r) => r.price, fmt: usd, type: "num" },
+  { key: "beds", label: "Beds", get: (r) => r.beds, fmt: int, type: "num", hide: "hide-xxs" },
+  { key: "baths", label: "Baths", get: (r) => r.baths, fmt: String, type: "num", hide: "hide-sm" },
+  { key: "miles", label: "Miles to campus", get: (r) => r.miles, fmt: (v) => v.toFixed(1), type: "num", hide: "hide-xs" },
+  { key: "year", label: "Year built", get: (r) => r.yearBuilt, fmt: String, type: "num", hide: "hide-sm" },
+  { key: "dom", label: "Days on market", get: (r) => r.dom, fmt: int, type: "num", hide: "hide-xs" },
+];
+const colOf = (key) => COLS.find((c) => c.key === key);
+const cellClass = (c) => [c.type === "num" ? "num" : "", c.hide || "", c.wrap ? "wrap" : ""].join(" ").trim();
+
+function buildTableHead() {
+  $("sales-table").tHead.innerHTML = "<tr>" + COLS.map((c) =>
+    `<th scope="col" class="${cellClass(c)}" data-key="${c.key}" aria-sort="none">` +
+    `<button type="button" class="sort-btn" data-key="${c.key}">${c.label}` +
+    `<svg class="sort-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="up" d="m8 9 4-4 4 4"/><path class="down" d="m8 15 4 4 4-4"/></svg></button></th>`).join("") + "</tr>";
+  $("sales-table").tHead.addEventListener("click", (e) => {
+    const btn = e.target.closest(".sort-btn");
+    if (!btn) return;
+    const key = btn.dataset.key;
+    if (state.sortKey === key) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+    else { state.sortKey = key; state.sortDir = colOf(key).type === "text" ? "asc" : "desc"; }   // text A to Z first; numbers and dates, biggest first
+    state.page = 1;
+    writeUrl();
+    renderTable();
+    const c = colOf(key), asc = state.sortDir === "asc";
+    $("sort-status").textContent = `Sorted by ${c.label}, ${c.type === "text" ? (asc ? "A to Z" : "Z to A") : c.type === "date" ? (asc ? "oldest first" : "newest first") : (asc ? "lowest first" : "highest first")}.`;
+  });
+  $("pg-prev").addEventListener("click", () => { state.page--; writeUrl(); renderTable(); });
+  $("pg-next").addEventListener("click", () => { state.page++; writeUrl(); renderTable(); });
+}
+
+function renderTable() {
+  const card = $("table-card");
+  card.hidden = current.length === 0;
+  if (current.length === 0) return;
+  const col = colOf(state.sortKey), dir = state.sortDir === "asc" ? 1 : -1;
+  // Missing values always sort last, whichever way the column is sorted
+  const sorted = current.slice().sort((a, b) => {
+    const x = col.get(a), y = col.get(b);
+    if (x === null && y === null) return 0;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return dir * (typeof x === "string" ? x.localeCompare(y) : x - y);
+  });
+  const pages = Math.ceil(sorted.length / PAGE_SIZE);
+  state.page = Math.min(Math.max(1, state.page), pages);
+  const start = (state.page - 1) * PAGE_SIZE;
+  $("sales-table").tBodies[0].innerHTML = sorted.slice(start, start + PAGE_SIZE).map((r) =>
+    "<tr>" + COLS.map((c) => {
+      const v = c.get(r);
+      const text = v === null ? '<span class="missing" title="Not recorded">\u2014</span>' : h(c.show ? c.show(r) : c.fmt ? c.fmt(v) : v);
+      return `<td class="${cellClass(c)}">${text}</td>`;
+    }).join("") + "</tr>").join("");
+  for (const th of $("sales-table").tHead.rows[0].cells) {
+    th.setAttribute("aria-sort", th.dataset.key === state.sortKey ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
+  }
+  $("pager-info").textContent = `Showing ${int(start + 1)}\u2013${int(Math.min(start + PAGE_SIZE, sorted.length))} of ${int(sorted.length)} sales (page ${int(state.page)} of ${int(pages)})`;
+  $("pg-prev").disabled = state.page <= 1;
+  $("pg-next").disabled = state.page >= pages;
+  writeUrl();      // the page number may have been corrected
 }

@@ -3,12 +3,13 @@ import { inScope } from "./data.js";
 
 export const YEARS = ["2023", "2024", "2025", "2026"];
 export const BEDS = ["1", "2", "3", "4", "5+"];
+export const SORT_KEYS = ["city", "campus", "date", "price", "beds", "baths", "miles", "year", "dom"];
 export const FEATURES = ["any", "yes", "no", "unknown"];   // blank in the data = unknown, never "no"
 
 export function defaultState(bounds) {
   return { areaType: "", areaName: "", level: "campus", year: "", beds: "",
            pmin: null, pmax: null, dmin: bounds.min, dmax: bounds.max,
-           basement: "any", fireplace: "any", cmpA: "", cmpB: "" };
+           basement: "any", fireplace: "any", cmpA: "", cmpB: "", sortKey: "date", sortDir: "desc", page: 1 };
 }
 
 // Distances are stored with one decimal, so compare in tenths of a mile to avoid float noise
@@ -53,6 +54,8 @@ export function toQuery(f, bounds) {
   if (f.fireplace !== "any") p.set("fireplace", f.fireplace);
   if (f.cmpA) p.set("a", f.cmpA);                      // the two areas being compared
   if (f.cmpB) p.set("b", f.cmpB);
+  if (f.sortKey !== "date" || f.sortDir !== "desc") { p.set("sort", f.sortKey); p.set("dir", f.sortDir); }   // table order
+  if (f.page > 1) p.set("page", f.page);
   return p;
 }
 
@@ -77,6 +80,10 @@ export function fromQuery(search, lists, bounds) {
   const known = [...lists.campuses, ...lists.cities];
   if (known.includes(p.get("a"))) f.cmpA = p.get("a");
   if (known.includes(p.get("b"))) f.cmpB = p.get("b");
+  if (SORT_KEYS.includes(p.get("sort"))) f.sortKey = p.get("sort");
+  if (p.get("dir") === "asc" || p.get("dir") === "desc") f.sortDir = p.get("dir");
+  const page = num("page");
+  if (page !== null && page >= 1) f.page = Math.floor(page);
   for (const key of ["basement", "fireplace"]) if (FEATURES.includes(p.get(key))) f[key] = p.get(key);
   return f;
 }
