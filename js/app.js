@@ -38,6 +38,22 @@ matchMedia("(max-width: 600px)").addEventListener("change", (e) => {
   if (e.matches !== wasNarrow) { wasNarrow = e.matches; if (results) redraw(); }
 });
 
+// ---------- Section menu on narrow screens ----------
+const menuButton = $("menu-button"), nav = $("site-nav");
+function setMenu(open, { returnFocus = false } = {}) {
+  nav.classList.toggle("is-open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Close the section menu" : "Open the section menu");
+  if (!open && returnFocus) menuButton.focus();
+}
+menuButton.addEventListener("click", () => setMenu(menuButton.getAttribute("aria-expanded") !== "true"));
+nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) setMenu(false, { returnFocus: true }); });
+document.addEventListener("click", (e) => {      // a tap outside the menu closes it
+  if (nav.classList.contains("is-open") && !e.target.closest("#site-nav, #menu-button")) setMenu(false);
+});
+matchMedia("(min-width: 1101px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+
 // ---------- Load the data and draw ----------
 function fillIntro(rows) {
   const valid = rows.filter(inScope);

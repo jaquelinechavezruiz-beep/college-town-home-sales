@@ -171,6 +171,7 @@ function bindControls() {
   const panel = $("filters-panel"), mq = matchMedia("(max-width: 900px)");
   const place = () => { panel.open = !mq.matches; panel.classList.toggle("collapsible", mq.matches); };
   mq.addEventListener("change", place);
+  window.addEventListener("pageshow", place);     // a browser can restore an old open state when coming back to the page
   place();
 }
 
