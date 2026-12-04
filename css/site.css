@@ -46,9 +46,9 @@ a { color: var(--primary); }
 
 /* ---- Top bar ---- */
 .topbar { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); }
-.topbar-inner { position: relative; max-width: 1080px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
+.topbar-inner { position: relative; max-width: 1280px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
 .brand { font-family: var(--display); font-size: 1.15rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text); text-decoration: none; margin-right: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav { display: flex; gap: 4px; flex-wrap: nowrap; }
 .nav a { padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.875rem; text-decoration: none; color: var(--muted); transition: background 0.15s, color 0.15s; }
 .nav a:hover { background: var(--grid); color: var(--text); }
 .nav-desc { display: none; }
@@ -58,7 +58,7 @@ a { color: var(--primary); }
 .menu-button[aria-expanded="true"] .icon-close { display: block; }
 
 /* Narrow screens: the section links move into a menu opened with the button */
-@media (max-width: 1100px) {
+@media (max-width: 1360px) {
   .icon-button.menu-button { display: grid; }
   .nav { display: none; position: absolute; top: calc(100% + 1px); right: 16px; left: 16px; flex-direction: column; flex-wrap: nowrap; gap: 2px; padding: 8px;
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
@@ -322,3 +322,15 @@ th[aria-sort="ascending"] .sort-btn, th[aria-sort="descending"] .sort-btn { colo
 
 .group-note { margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface); font-size: 0.95rem; }
 .q-controls .select-wrap { width: 100%; }
+
+.prose { max-width: 70ch; }
+.prose p, .prose li { line-height: 1.6; }
+.prose h3 { margin: 22px 0 6px; font-size: 1.05rem; }
+.prose ul { padding-left: 1.2em; }
+.prose li { margin-bottom: 6px; }
+#p1-table th[scope="row"] { font-weight: 600; text-align: left; }
+.question .chart-card .table-scroll { margin-top: 8px; }
+#p1-table thead th { padding: 8px 10px; white-space: normal; vertical-align: bottom; font-size: 0.82rem; line-height: 1.25; }
+#p1-table th.num, #p1-table td.num { white-space: nowrap; }
+#p1-table { font-size: 0.84rem; }
+#p1-table th, #p1-table td { padding-left: 6px; padding-right: 6px; }

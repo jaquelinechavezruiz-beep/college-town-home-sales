@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="css/site.css?v=7">
+  <link rel="stylesheet" href="css/site.css?v=8">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -44,6 +44,8 @@
         <a href="#q8">Q8<span class="nav-desc">Fastest sales by price range</span></a>
         <a href="#q9">Q9<span class="nav-desc">Sales per month</span></a>
         <a href="#q10">Q10<span class="nav-desc">Distance to campus</span></a>
+        <a href="#insights">Insights<span class="nav-desc">Data quality</span></a>
+        <a href="#methods">Methods<span class="nav-desc">Rules and sources</span></a>
       </nav>
       <button class="icon-button" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
         <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -372,6 +374,42 @@
           <figcaption class="note" id="q10-note"></figcaption>
         </figure>
       </section>
+      <section class="question" id="insights" aria-labelledby="insights-h">
+        <p class="q-label">Insights</p>
+        <h2 id="insights-h">Why prices need a rule: a data-quality check</h2>
+        <div class="prose" id="p1-text"></div>
+        <figure class="chart-card">
+          <h3 class="chart-title">Mean and median price by city, before and after the price rule</h3>
+          <div class="table-scroll"><table class="data-table" id="p1-table"></table></div>
+          <figcaption class="note">Rank 1 is the highest. "Sales removed" counts the sales outside $10,000 to $5,000,000 in each city. A city that moves shows how many places it moved up or down once the rule is applied.</figcaption>
+        </figure>
+      </section>
+
+      <section class="question" id="methods" aria-labelledby="methods-h">
+        <p class="q-label">Data &amp; methods</p>
+        <h2 id="methods-h">How the numbers were made</h2>
+        <div class="prose">
+          <h3>The data</h3>
+          <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. It holds <strong id="m-rows"></strong> completed sales. Values are as reported by the collection source and were not checked against county records. The <a href="https://github.com/jaquelinechavezruiz-beep/college-town-home-sales/blob/main/docs/data_description_sheet.md">data description sheet</a> is in the repository.</p>
+          <h3>Rules used for every number</h3>
+          <ul>
+            <li><strong>Price rule.</strong> Only sales from $10,000 to $5,000,000, both included, are used: <span id="m-valid"></span> rows stay and <span id="m-removed"></span> are removed. Three questions use all rows because they ask for it: Q2, the all-rows ranking in Q3, and Q9. Q7, Q8 and Q10 keep the rule even if a larger amount is typed.</li>
+            <li><strong>Days on market</strong> is the contract date minus the list date. Only sales with both dates are used, and a blank date is never treated as zero. <span id="m-dom"></span> rows (<span id="m-dom-pct"></span>) lack one of the two dates.</li>
+            <li><strong>Missing values</strong> are never turned into zero or "No". Unknown features stay unknown: <span id="m-feat"></span>. <span id="m-tax"></span>. <span id="m-other"></span>.</li>
+            <li><strong>Areas.</strong> A campus area is the dataset's university; a city is the city and state together.</li>
+            <li><strong>Years and months</strong> come from the sale date.</li>
+            <li><strong>Median</strong> is used unless a question asks for the mean. Ties are all reported.</li>
+            <li><strong>Rows are never merged by address.</strong> Several condo units share one street address. Each sale is its own row, identified by its listing ID. <span id="m-ids"></span></li>
+            <li><strong>Property tax burden (Q6)</strong> uses sales with a valid price and a tax amount above $0 and below 10% of the price, as total tax divided by total price.</li>
+            <li><strong>Ranges and limits</strong> include their end values.</li>
+            <li><strong>Rounding.</strong> Percentages are calculated from unrounded values and rounded once, for display, to one decimal (two in Q6). Prices are shown in whole dollars.</li>
+          </ul>
+          <h3>Chart types</h3>
+          <p>Q1, Q2, Q4, Q5, Q7 and Q8 are bar charts, Q3 is a slope chart, Q6 is a lollipop chart, Q9 is a line chart, and Q10 is a histogram.</p>
+          <h3>How it was checked</h3>
+          <p>The site reads one data file made from the original CSV by a script in the repository, and the answers to Q1 to Q6 were checked against an independent pandas calculation on the CSV.</p>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -379,6 +417,6 @@
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>
