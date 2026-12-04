@@ -91,3 +91,26 @@ export function q6(rows) {
   }).sort(byValueDesc("rate"));
   return { list, highest: topTies(list, "rate", 1), lowest: topTies(list, "rate", -1) };
 }
+
+// ---- Q7 to Q10: they depend on settings a visitor chooses ----
+
+// Q7. Exactly `beds` bedrooms (valid prices): median sale price of every city that has such sales.
+export function q7(rows, beds) {
+  const valid = rows.filter((r) => inScope(r) && r.beds === beds);
+  const list = [...groupBy(valid, (r) => r.cityState)].map(([name, rs]) => ({
+    name, n: rs.length, median: median(rs.map((r) => r.price)),
+  })).sort((a, b) => a.median - b.median || a.name.localeCompare(b.name));
+  const all = [...new Set(rows.map((r) => r.cityState))].sort();
+  return { beds, list, lowest: list.length ? topTies(list, "median", -1) : [], highest: list.length ? topTies(list, "median", 1) : [],
+           without: all.filter((c) => !list.some((x) => x.name === c)), nRows: valid.length };
+}
+
+// Q8. Price from pmin to pmax, both ends included (null = no limit). The $10,000 to $5,000,000 scope always applies.
+// Days on market = contract date minus list date; rows missing either date are not used.
+export function q8(rows, pmin, pmax) {
+  const valid = rows.filter((r) => inScope(r) && r.dom !== null && (pmin === null || r.price >= pmin) && (pmax === null || r.price <= pmax));
+  const list = [...groupBy(valid, (r) => r.cityState)].map(([name, rs]) => ({
+    name, n: rs.length, median: median(rs.map((r) => r.dom)),
+  })).sort((a, b) => a.median - b.median || a.name.localeCompare(b.name));
+  return { list, fastest: list.length ? topTies(list, "median", -1) : [], slowest: list.length ? topTies(list, "median", 1) : [], nRows: valid.length };
+}
