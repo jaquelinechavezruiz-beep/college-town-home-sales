@@ -2,6 +2,7 @@
 import { inScope, median, groupBy, usd, int, escapeHtml as h, shortCampus } from "./data.js";
 import { defaultState, applyFilters, toQuery, fromQuery } from "./filters.js";
 import { readPalette, palette, make, base, endLabel, legend, wrap, isNarrow } from "./charts.js";
+import { mapAvailable, initMap, setTheme, updateMarkers, resizeMap } from "./mapview.js";
 
 const $ = (id) => document.getElementById(id);
 let ALL = [];            // every row
@@ -10,6 +11,9 @@ let BOUNDS = { min: 0, max: 16 };
 let LISTS = { campuses: [], cities: [] };
 let state = null;
 let slider = null;
+let POS = { campus: new Map(), city: new Map() };   // median latitude and longitude of each area
+let DEFAULT_PAIR = ["", ""];                        // the two campus areas with the most sales
+let mapOn = false;
 
 // ---------- Setup ----------
 export function initExplore(rows) {
@@ -21,8 +25,16 @@ export function initExplore(rows) {
     campuses: [...new Set(rows.map((r) => r.campus))].sort(),
     cities: [...new Set(rows.map((r) => r.cityState))].sort(),
   };
+  computePositions();
   fillAreaSelect();
+  fillCompareSelects();
   buildSlider();
+  if (mapAvailable()) {
+    initMap($("map"), pickFromMap);
+    mapOn = true;
+  } else {
+    $("map").innerHTML = '<p class="map-fallback">The map could not be loaded. You can still choose a campus area or city in the Filters menu.</p>';
+  }
   state = fromQuery(location.search, LISTS, BOUNDS);
   syncControls();
   bindControls();
@@ -35,6 +47,25 @@ function fillAreaSelect() {
     '<option value="">All campus areas and cities</option>' +
     `<optgroup label="Campus areas">${LISTS.campuses.map((c) => opt("campus|" + c, shortCampus(c))).join("")}</optgroup>` +
     `<optgroup label="Cities">${LISTS.cities.map((c) => opt("city|" + c, c)).join("")}</optgroup>`;
+}
+
+// The dataset has no campus coordinates, so each area is placed at the median latitude and longitude of its sales
+function computePositions() {
+  for (const [type, key] of [["campus", (r) => r.campus], ["city", (r) => r.cityState]]) {
+    for (const [name, rs] of groupBy(SCOPE, key)) POS[type].set(name, [median(rs.map((r) => r.lat)), median(rs.map((r) => r.lon))]);
+  }
+  const counts = [...groupBy(SCOPE, (r) => r.campus)].map(([n, rs]) => [n, rs.length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  DEFAULT_PAIR = [counts[0][0], counts[1][0]];
+}
+
+function areaOptions(selected) {
+  const opt = (v, label) => `<option value="${h(v)}"${v === selected ? " selected" : ""}>${h(label)}</option>`;
+  return `<optgroup label="Campus areas">${LISTS.campuses.map((c) => opt(c, shortCampus(c))).join("")}</optgroup>` +
+         `<optgroup label="Cities">${LISTS.cities.map((c) => opt(c, c)).join("")}</optgroup>`;
+}
+function fillCompareSelects() {
+  $("cmp-a").innerHTML = areaOptions(DEFAULT_PAIR[0]);
+  $("cmp-b").innerHTML = areaOptions(DEFAULT_PAIR[1]);
 }
 
 function buildSlider() {
@@ -59,6 +90,8 @@ function syncControls() {
   $("f-dmin").value = state.dmin.toFixed(1);
   $("f-dmax").value = state.dmax.toFixed(1);
   slider.set([state.dmin, state.dmax]);
+  $("cmp-a").value = state.cmpA || DEFAULT_PAIR[0];
+  $("cmp-b").value = state.cmpB || DEFAULT_PAIR[1];
   for (const name of ["basement", "fireplace", "level"]) {
     const radio = document.querySelector(`input[name="${name}"][value="${state[name]}"]`);
     if (radio) radio.checked = true;
@@ -78,6 +111,9 @@ function bindControls() {
     state.areaName = e.target.value ? name.join("|") : "";
     refresh();
   });
+  for (const [id, key, def] of [["cmp-a", "cmpA", 0], ["cmp-b", "cmpB", 1]]) {
+    $(id).addEventListener("change", (e) => { state[key] = e.target.value === DEFAULT_PAIR[def] ? "" : e.target.value; refresh(); });
+  }
   $("f-year").addEventListener("change", (e) => { state.year = e.target.value; refresh(); });
   $("f-beds").addEventListener("change", (e) => { state.beds = e.target.value; refresh(); });
 
@@ -171,6 +207,8 @@ export function refresh() {
   const empty = current.length === 0;
   $("explore-empty").hidden = !empty;
   $("explore-cards").classList.toggle("is-empty", empty);
+  updateMapView();
+  renderCompare();
   drawCharts();
 }
 
@@ -203,6 +241,7 @@ function updateCards() {
 // ---------- Charts ----------
 export function drawCharts() {
   readPalette();
+  if (mapOn) setTheme();
   const P = palette();
   const emptyAll = current.length === 0;
   $("explore-charts").hidden = emptyAll && applyFilters(SCOPE, state, { skipArea: true }).length === 0;
@@ -247,20 +286,37 @@ function drawAreaChart(P) {
 const STEPS = [5e3, 1e4, 2e4, 2.5e4, 5e4, 1e5, 2e5, 2.5e5, 5e5, 1e6];
 const compact = (v) => (v >= 1e6 ? "$" + +(v / 1e6).toFixed(2) + "M" : "$" + +(v / 1e3).toFixed(0) + "K");
 
+// Bands are [from, to): a sale at exactly "to" belongs to the next band. The last band holds the
+// highest prices, from where the regular bands stop up to the highest price in the group (max).
 function histogramBins(prices) {
   const v = prices.slice().sort((a, b) => a - b);
-  const p95 = v[Math.floor(0.95 * (v.length - 1))];              // the last bin collects everything above this
+  const p95 = v[Math.floor(0.95 * (v.length - 1))];
   const step = STEPS.find((s) => s >= p95 / 15) || 1e6;
   const lo = Math.floor(v[0] / step) * step;
   let hi = Math.ceil(p95 / step) * step;
   if (hi <= lo) hi = lo + step;
   const nBins = Math.round((hi - lo) / step);
   const bins = Array.from({ length: nBins + 1 }, (_, i) => ({
-    from: lo + i * step, to: i < nBins ? lo + (i + 1) * step : null, count: 0,
+    from: lo + i * step, to: i < nBins ? lo + (i + 1) * step : null, count: 0, max: null,
   }));
-  for (const x of v) bins[x >= hi ? nBins : Math.floor((x - lo) / step)].count++;
+  for (const x of v) {
+    const b = bins[x >= hi ? nBins : Math.floor((x - lo) / step)];
+    b.count++;
+    if (b.max === null || x > b.max) b.max = x;
+  }
+  if (bins.at(-1).count === 0) bins.pop();           // no sales above the regular bands
   return bins;
 }
+// "$300K\u2013$350K". The last bar always ends at the highest price actually in it.
+const bandEnd = (b, isLast) => (isLast || b.to === null ? b.max : b.to);
+const bandLabel = (b, isLast) => {
+  const end = bandEnd(b, isLast);
+  return b.from === end ? compact(b.from) : `${compact(b.from)}\u2013${compact(end)}`;
+};
+const bandRange = (b, isLast) => {                   // exact dollars, both ends included
+  const end = isLast || b.to === null ? b.max : b.to - 1;
+  return b.from === end ? usd(b.from) : `${usd(b.from)} to ${usd(end)}`;
+};
 
 function drawHistogram(P, emptyAll) {
   if (emptyAll) {
@@ -270,21 +326,94 @@ function drawHistogram(P, emptyAll) {
     return;
   }
   const bins = histogramBins(current.map((r) => r.price));
-  const rangeText = (b) => (b.to === null ? `${usd(b.from)} or more` : `${usd(b.from)} to ${usd(b.to - 1)}`);
+  const last = bins.at(-1);
   legend("hist-legend", [{ color: P.primary, label: "Sales in each price band" }]);
-  $("hist-note").textContent = `Each bar counts the matching sales in one price band. The last bar collects every sale at or above ${usd(bins.at(-1).from)}.`;
-  const o = base({ title: "How many sales at each price", xTitle: "Sale price (US dollars)", xTitleShort: "Sale price", yTitle: "Number of sales", horizontal: false,
+  $("hist-note").textContent = `Each bar counts the matching sales in one price band, from its lower price up to just below the next one. ` +
+    `The last bar ${last.from === last.max ? `is the highest price, ${usd(last.max)}` : `covers ${usd(last.from)} to ${usd(last.max)}, the highest price among these sales`}.`;
+  const o = base({ title: "How many sales at each price", xTitle: "Sale price band (US dollars)", xTitleShort: "Sale price band", yTitle: "Number of sales", horizontal: false,
     tooltip: { callbacks: {
-      title: (items) => rangeText(bins[items[0].dataIndex]),
+      title: (items) => bandRange(bins[items[0].dataIndex], items[0].dataIndex === bins.length - 1),
       label: (c) => `${int(c.parsed.y)} sales`,
     } } });
   o.animation = false;
   o.scales.x = { title: o.scales.x.title, grid: { display: false },
-    ticks: { color: P.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: isNarrow() ? 5 : 10,
-      callback: function (v) { const b = bins[v]; return b.to === null ? compact(b.from) + "+" : compact(b.from); } } };
+    ticks: { color: P.muted, autoSkip: false, minRotation: 50, maxRotation: 50, font: { size: isNarrow() ? 10 : 11 } } };
   o.scales.y = { title: o.scales.y.title, beginAtZero: true, grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
-  make("hist-chart", isNarrow() ? 300 : 340, { type: "bar", data: {
-    labels: bins.map((b) => compact(b.from)),
+  make("hist-chart", isNarrow() ? 330 : 380, { type: "bar", data: {
+    labels: bins.map((b, i) => bandLabel(b, i === bins.length - 1)),
     datasets: [{ data: bins.map((b) => b.count), backgroundColor: P.primary, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }],
-  }, options: o }, `Histogram of sale prices for the ${int(current.length)} sales that match the filters.`);
+  }, options: o }, `Histogram of sale prices for the ${int(current.length)} sales that match the filters, in price bands.`);
+}
+
+// ---------- Map ----------
+function pickFromMap(item) {        // clicking a marker sets the Area filter; clicking it again clears it
+  const same = state.areaType === state.level && state.areaName === item.name;
+  state.areaType = same ? "" : state.level;
+  state.areaName = same ? "" : item.name;
+  syncControls();
+  refresh();
+}
+
+let lastView = null;
+function viewBounds() {              // the selected area's sales, or every area
+  const pts = state.areaType
+    ? SCOPE.filter((r) => (state.areaType === "campus" ? r.campus : r.cityState) === state.areaName).map((r) => [r.lat, r.lon])
+    : [...POS[state.level].values()];
+  const lats = pts.map((p) => p[0]), lons = pts.map((p) => p[1]);
+  return [[Math.min(...lats), Math.min(...lons)], [Math.max(...lats), Math.max(...lons)]];
+}
+
+function updateMapView() {
+  if (!mapOn) return;
+  const byCampus = state.level === "campus";
+  const rows = applyFilters(SCOPE, state, { skipArea: true });   // markers show every area, so the other areas stay visible
+  const groups = groupBy(rows, byCampus ? (r) => r.campus : (r) => r.cityState);
+  const items = (byCampus ? LISTS.campuses : LISTS.cities).map((name) => {
+    const rs = groups.get(name) || [];
+    return { name, label: byCampus ? shortCampus(name) : name, count: rs.length,
+      median: rs.length ? median(rs.map((r) => r.price)) : null,
+      lat: POS[state.level].get(name)[0], lon: POS[state.level].get(name)[1],
+      selected: state.areaType === state.level && state.areaName === name };
+  });
+  const view = state.areaType + "|" + state.areaName + "|" + state.level;
+  updateMarkers(items, { bounds: view !== lastView ? viewBounds() : null, fmtMoney: usd, fmtInt: int });
+  lastView = view;
+  $("map-note").textContent = `Marker size is the number of sales that match the other filters. Click a marker to filter by that ${byCampus ? "campus area" : "city"}; click it again to clear. ` +
+    "Markers are placed at the median location of each area's sales.";
+}
+
+// ---------- Side-by-side comparison ----------
+function renderCompare() {
+  const a = state.cmpA || DEFAULT_PAIR[0], b = state.cmpB || DEFAULT_PAIR[1];
+  const rows = applyFilters(SCOPE, state, { skipArea: true });
+  const stats = (name) => {
+    const rs = rows.filter((r) => r.campus === name || r.cityState === name);
+    const doms = rs.filter((r) => r.dom !== null).map((r) => r.dom);
+    return { n: rs.length, price: rs.length ? median(rs.map((r) => r.price)) : null,
+      dom: doms.length ? median(doms) : null, domN: doms.length, miles: rs.length ? median(rs.map((r) => r.miles)) : null };
+  };
+  const label = (name) => (LISTS.campuses.includes(name) ? shortCampus(name) : name);
+  const A = stats(a), B = stats(b), dash = "\u2014";
+  const metrics = [
+    { name: "Median sale price", get: (x) => x.price, fmt: (v) => usd(v) },
+    { name: "Number of sales", get: (x) => x.n, fmt: (v) => int(v) },
+    { name: "Median days on market", get: (x) => x.dom, fmt: (v) => v.toFixed(1) + " days", sub: (x) => `${int(x.domN)} sales with both dates` },
+    { name: "Median miles to campus", get: (x) => x.miles, fmt: (v) => v.toFixed(1) + " mi" },
+  ];
+  const cell = (m, x, other, cls) => {
+    const v = m.get(x), o = m.get(other);
+    if (v === null) return `<td><span class="cmp-value">${dash}</span></td>`;
+    const top = Math.max(v, o ?? 0);
+    const higher = o !== null && v > o ? '<span class="tag">Higher</span>' : "";
+    return `<td><span class="cmp-value">${m.fmt(v)}</span>${higher}${m.sub ? `<span class="cmp-sub">${m.sub(x)}</span>` : ""}` +
+           `<span class="cmp-bar"><span class="${cls}" style="width:${top ? (v / top) * 100 : 0}%"></span></span></td>`;
+  };
+  $("cmp-table").innerHTML =
+    `<thead><tr><th scope="col"><span class="visually-hidden">Measure</span></th>` +
+    `<th scope="col"><span class="dot dot-a"></span>${h(label(a))}</th><th scope="col"><span class="dot dot-b"></span>${h(label(b))}</th></tr></thead><tbody>` +
+    metrics.map((m) => `<tr><th scope="row">${m.name}</th>${cell(m, A, B, "bar-a")}${cell(m, B, A, "bar-b")}</tr>`).join("") + "</tbody>";
+  const none = A.n === 0 || B.n === 0;
+  $("cmp-note").textContent = (a === b ? "Choose two different areas to compare. " : "") +
+    (none ? "One of the areas has no sales that match the filters. " : "") +
+    `Uses the sales that match every filter except Campus area or city (${int(rows.length)} sales).`;
 }

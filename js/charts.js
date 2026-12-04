@@ -116,25 +116,28 @@ function drawQ2(r) {
     `The cause is one extreme sale: a home in ${h(t.name)} sold for <strong>${usd(r.biggest.price)}</strong>${r.biggestIsDatasetMax ? ", the highest price in the dataset" : ""}. ` +
     `A mean counts every dollar, so a single sale that large pulls it up, while a median barely moves. ` +
     `Without that one sale, the mean for ${h(t.name)} would be ${usd(r.meanWithout)}, a gap of ${pct(r.gapWithout)}.`;
-  $("q2-note").textContent = `All ${int(r.nRows)} rows, with no price rule. Gap = (mean − median) ÷ median.`;
+  $("q2-note").textContent = `All ${int(r.nRows)} rows, with no price rule. Gap = (mean − median) ÷ median. ${isNarrow() ? "Tap a bar to see the mean and median in dollars." : "Each bar is labeled with its dollar amount; hover for both numbers."}`;
   legend("q2-legend", [{ color: P.primary, label: "Mean" }, { color: P.quiet, label: "Median" }, { color: P.accent, label: "Largest gap (mean)" }]);
   const win = new Set(r.winners.map((w) => w.name));
   const o = base({ title: "Mean and median sale price by city, all rows", xTitle: "Sale price (US dollars)", xTitleShort: "Sale price", yTitle: "City",
     tooltip: { callbacks: {
       title: (items) => r.list[items[0].dataIndex].name,
-      label: (c) => `${c.dataset.label}: ${usd(c.parsed.x)}`,
+      // Hovering or tapping either bar shows both numbers for that city
+      label: (c) => [`Mean: ${usd(r.list[c.dataIndex].mean)}`, `Median: ${usd(r.list[c.dataIndex].median)}`],
       afterBody: (items) => `Gap: ${pct(r.list[items[0].dataIndex].gap)} above the median`,
     } } });
   o.scales.x.ticks.callback = axisUsd;
   o.scales.x.ticks.maxTicksLimit = isNarrow() ? 5 : 12;
-  o.scales.x.grace = "16%";
+  o.scales.x.grace = isNarrow() ? "34%" : "40%";
   make("q2-chart", r.list.length * 44 + 100, { type: "bar", data: {
     labels: r.list.map((c) => c.name),
     datasets: [
       { label: "Mean", data: r.list.map((c) => c.mean), borderRadius: 3,
         backgroundColor: r.list.map((c) => (win.has(c.name) ? P.accent : P.primary)),
-        datalabels: endLabel((v, ctx) => "+" + pct(r.list[ctx.dataIndex].gap), { font: { weight: 700, size: 11 } }) },
-      { label: "Median", data: r.list.map((c) => c.median), backgroundColor: P.quiet, borderRadius: 3 },
+        // Wide screens: dollar amount and gap on the bar; phones: gap only (full numbers are in the tooltip)
+        datalabels: endLabel((v, ctx) => (isNarrow() ? "" : usd(v) + "  ") + "+" + pct(r.list[ctx.dataIndex].gap), { font: { weight: 700, size: 11 } }) },
+      { label: "Median", data: r.list.map((c) => c.median), backgroundColor: P.quiet, borderRadius: 3,
+        datalabels: endLabel((v) => usd(v), { display: !isNarrow(), color: P.muted }) },
     ],
   }, options: o }, `Grouped bar chart of mean and median sale price per city using all rows. ${t.name} has the largest gap, ${pct(t.gap)}.`);
 }

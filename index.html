@@ -14,8 +14,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
-  <link rel="stylesheet" href="css/site.css?v=2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="css/site.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
   <script>if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);</script>
@@ -145,13 +147,20 @@
               <button type="button" class="button button-primary" id="f-reset-empty">Reset filters</button>
             </div>
             <div id="explore-charts">
-              <figure class="chart-card explore-card">
+              <figure class="explore-card map-card">
                 <div class="chart-head">
-                  <h3 class="chart-title" id="area-title"></h3>
-                  <div class="segmented" role="radiogroup" aria-label="Group the bar chart by">
+                  <h3 class="chart-title" id="map-title">Where the sales are</h3>
+                  <div class="segmented" role="radiogroup" aria-label="Show on the map and in the bar chart">
                     <label><input type="radio" name="level" value="campus" checked><span>Campus areas</span></label>
                     <label><input type="radio" name="level" value="city"><span>Cities</span></label>
                   </div>
+                </div>
+                <div id="map" class="map" role="group" aria-label="Map of campus areas and cities. Each marker is a button that filters by that area."></div>
+                <figcaption class="note" id="map-note"></figcaption>
+              </figure>
+              <figure class="chart-card explore-card">
+                <div class="chart-head">
+                  <h3 class="chart-title" id="area-title"></h3>
                 </div>
                 <ul class="legend" id="area-legend"></ul>
                 <div class="chart-box"><canvas id="area-chart" role="img"></canvas></div>
@@ -162,6 +171,15 @@
                 <div class="chart-box"><canvas id="hist-chart" role="img"></canvas></div>
                 <figcaption class="note" id="hist-note"></figcaption>
               </figure>
+              <section class="explore-card compare" aria-labelledby="cmp-h">
+                <h3 class="chart-title" id="cmp-h">Compare two areas side by side</h3>
+                <div class="compare-pick">
+                  <div class="field"><label for="cmp-a"><span class="dot dot-a"></span>Area A</label><div class="select-wrap"><select id="cmp-a"></select></div></div>
+                  <div class="field"><label for="cmp-b"><span class="dot dot-b"></span>Area B</label><div class="select-wrap"><select id="cmp-b"></select></div></div>
+                </div>
+                <div class="table-scroll"><table class="compare-table" id="cmp-table"></table></div>
+                <p class="note" id="cmp-note"></p>
+              </section>
             </div>
           </div>
         </div>
@@ -241,6 +259,6 @@
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
   </footer>
 
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>
