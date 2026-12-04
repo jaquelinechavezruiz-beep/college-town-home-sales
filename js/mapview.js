@@ -1,13 +1,11 @@
 // The Explore map: one marker per campus area or city. Clicking a marker filters the page.
 // Uses Leaflet (loaded from a script tag in index.html).
 
-const TILES = {
-  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
-const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// Standard OpenStreetMap tiles: free and no API key. The attribution below is required.
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-let map = null, tiles = null, layer = null, onSelect = null, tileMode = null;
+let map = null, tiles = null, layer = null, onSelect = null, container = null;
 
 const isDark = () => getComputedStyle(document.documentElement).colorScheme.includes("dark");
 
@@ -15,23 +13,23 @@ export function mapAvailable() { return typeof window.L !== "undefined"; }
 
 export function initMap(el, handler) {
   onSelect = handler;
+  container = el;
   map = L.map(el, {
     zoomControl: true, scrollWheelZoom: false, worldCopyJump: false, attributionControl: true,
+    zoomSnap: 0.25, zoomDelta: 0.5,         // fractional zoom lets the first view use all the space
     dragging: !L.Browser.mobile,            // on phones one finger scrolls the page; two fingers move the map
   }).setView([39, -92], 4);
+  tiles = L.tileLayer(TILE_URL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
   layer = L.layerGroup().addTo(map);
   setTheme();
   return map;
 }
 
-// Light or dark map tiles to match the page theme
+// Dark mode: the same tiles, darkened with a CSS filter (see .map-dark in site.css), so no second tile source is needed
 export function setTheme() {
   if (!map) return;
-  const mode = isDark() ? "dark" : "light";
-  if (mode === tileMode) return;
-  tileMode = mode;
-  if (tiles) map.removeLayer(tiles);
-  tiles = L.tileLayer(TILES[mode], { attribution: ATTRIBUTION, subdomains: "abcd", maxZoom: 18 }).addTo(map);
+  container.classList.toggle("map-dark", isDark());
+  if (!map.hasLayer(tiles)) tiles.addTo(map);
 }
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -46,7 +44,9 @@ export function updateMarkers(items, { bounds, fmtMoney, fmtInt }) {
   const max = Math.max(1, ...items.map((i) => i.count));
   const small = items.length > 12;                      // cities: smaller pins, since they sit closer together
   for (const it of items) {
-    const size = Math.round((small ? 14 : 18) + (small ? 22 : 34) * Math.sqrt(it.count / max));
+    // Small pins: the campuses are spread across the country, so most of them sit close together in the east
+    const k = window.matchMedia("(max-width: 600px)").matches ? 0.75 : 1;      // even smaller on phones
+    const size = Math.round(k * ((small ? 9 : 12) + (small ? 12 : 14) * Math.sqrt(it.count / max)));
     const cls = "map-pin" + (it.selected ? " is-selected" : "") + (it.count === 0 ? " is-empty" : "");
     const marker = L.marker([it.lat, it.lon], {
       icon: L.divIcon({ className: cls, html: "<span></span>", iconSize: [size, size] }),
@@ -70,7 +70,7 @@ export function updateMarkers(items, { bounds, fmtMoney, fmtInt }) {
       el.setAttribute("aria-label", `${it.label}: ${fmtInt(it.count)} sales. ${it.selected ? "Selected. Press Enter to clear the filter." : "Press Enter to filter by this area."}`);
     }
   }
-  if (bounds) map.fitBounds(bounds, { padding: [34, 34], maxZoom: 11, animate: false });
+  if (bounds) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 11, animate: false });
 }
 
 export function resizeMap() { if (map) map.invalidateSize(); }

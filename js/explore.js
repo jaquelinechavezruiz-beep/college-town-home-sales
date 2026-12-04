@@ -379,7 +379,7 @@ function updateMapView() {
   updateMarkers(items, { bounds: view !== lastView ? viewBounds() : null, fmtMoney: usd, fmtInt: int });
   lastView = view;
   $("map-note").textContent = `Marker size is the number of sales that match the other filters. Click a marker to filter by that ${byCampus ? "campus area" : "city"}; click it again to clear. ` +
-    "Markers are placed at the median location of each area's sales.";
+    "Markers are placed at the median location of each area's sales. Zoom with the + and \u2212 buttons to separate markers that sit close together.";
 }
 
 // ---------- Side-by-side comparison ----------
@@ -394,18 +394,19 @@ function renderCompare() {
   };
   const label = (name) => (LISTS.campuses.includes(name) ? shortCampus(name) : name);
   const A = stats(a), B = stats(b), dash = "\u2014";
+  // tag: which value gets the small label. Neutral words: a higher price or a longer distance is not "better"
   const metrics = [
-    { name: "Median sale price", get: (x) => x.price, fmt: (v) => usd(v) },
-    { name: "Number of sales", get: (x) => x.n, fmt: (v) => int(v) },
-    { name: "Median days on market", get: (x) => x.dom, fmt: (v) => v.toFixed(1) + " days", sub: (x) => `${int(x.domN)} sales with both dates` },
-    { name: "Median miles to campus", get: (x) => x.miles, fmt: (v) => v.toFixed(1) + " mi" },
+    { name: "Median sale price", get: (x) => x.price, fmt: (v) => usd(v), tag: "Higher", wins: (v, o) => v > o },
+    { name: "Number of sales", get: (x) => x.n, fmt: (v) => int(v), tag: "More", wins: (v, o) => v > o },
+    { name: "Median days on market", get: (x) => x.dom, fmt: (v) => v.toFixed(1) + " days", sub: (x) => `${int(x.domN)} sales with both dates`, tag: "Faster", wins: (v, o) => v < o },
+    { name: "Median miles to campus", get: (x) => x.miles, fmt: (v) => v.toFixed(1) + " mi", tag: "Farther", wins: (v, o) => v > o },
   ];
   const cell = (m, x, other, cls) => {
     const v = m.get(x), o = m.get(other);
     if (v === null) return `<td><span class="cmp-value">${dash}</span></td>`;
     const top = Math.max(v, o ?? 0);
-    const higher = o !== null && v > o ? '<span class="tag">Higher</span>' : "";
-    return `<td><span class="cmp-value">${m.fmt(v)}</span>${higher}${m.sub ? `<span class="cmp-sub">${m.sub(x)}</span>` : ""}` +
+    const tag = o !== null && m.wins(v, o) ? `<span class="tag">${m.tag}</span>` : "";
+    return `<td><span class="cmp-value">${m.fmt(v)}</span>${tag}${m.sub ? `<span class="cmp-sub">${m.sub(x)}</span>` : ""}` +
            `<span class="cmp-bar"><span class="${cls}" style="width:${top ? (v / top) * 100 : 0}%"></span></span></td>`;
   };
   $("cmp-table").innerHTML =
