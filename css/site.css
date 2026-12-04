@@ -334,3 +334,6 @@ th[aria-sort="ascending"] .sort-btn, th[aria-sort="descending"] .sort-btn { colo
 #p1-table th.num, #p1-table td.num { white-space: nowrap; }
 #p1-table { font-size: 0.84rem; }
 #p1-table th, #p1-table td { padding-left: 6px; padding-right: 6px; }
+.insight-title { margin: 22px 0 8px; font-size: 1.2rem; line-height: 1.3; }
+.insight-title:first-of-type { margin-top: 8px; }
+#p2-text { margin-top: 4px; }
