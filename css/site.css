@@ -361,7 +361,6 @@ body { font-weight: 400; -webkit-font-smoothing: antialiased; }
 
 .q-sticky { outline: none; }
 .q-sticky .q-controls { margin-top: 4px; }
-.bar-slot { display: none; }
 
 /* Wide screens: the Q7 to Q10 controls stay pinned at the top of their card while the chart is read */
 @media (min-width: 901px) and (min-height: 640px) {
@@ -369,11 +368,12 @@ body { font-weight: 400; -webkit-font-smoothing: antialiased; }
   .q-sticky .hint:empty { min-height: 0; }
 }
 
-/* Phones and tablets: a slim bar with the current settings that jumps back to the controls */
+/* Phones and tablets: one slim bar, fixed under the top bar, with the current settings and a way back to the controls */
+.settings-bar { display: none; }
 @media (max-width: 900px) {
-  .bar-slot { display: block; position: sticky; top: var(--topbar-h); height: 0; z-index: 6; }
-  .bar-btn { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 6px 14px rgba(0,0,0,0.12); cursor: pointer; text-align: left; }
-  .bar-btn[hidden] { display: none; }
+  .settings-bar { display: block; position: fixed; top: var(--topbar-h); left: 0; right: 0; z-index: 9; padding: 0 max(8px, env(safe-area-inset-left, 0px)) 0 max(8px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+  .settings-bar[hidden] { display: none; }
+  .bar-btn { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 1080px; margin: 0 auto; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 6px 14px rgba(0,0,0,0.12); cursor: pointer; text-align: left; -webkit-appearance: none; appearance: none; }
   .bar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar-change { flex: none; color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .bar-btn:hover { background: var(--grid); }

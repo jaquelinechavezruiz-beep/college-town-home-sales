@@ -121,7 +121,7 @@ export function initInteractive(rows) {
     $(id).addEventListener("change", () => setRange(true));
     $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setRange(true); } });
   }
-  for (const q of ["q7", "q8", "q9", "q10"]) addBar(q, $(q + "-controls"), (slot) => $(q + "-controls").after(slot));
+  for (const q of ["q7", "q8", "q9", "q10"]) addBar(q, $(q + "-controls"), $(q));
   drawInteractive();
 }
 
