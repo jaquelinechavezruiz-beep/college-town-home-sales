@@ -75,6 +75,16 @@ ok = (all(close(A["q1"][k], B["q1"][k]) for k in B["q1"]) and
       all(close(A["q5"].loc[k, "median"], B["q5"][k]) for k in B["q5"]) and
       all(close(A["q6"].loc[k, "pct"], B["q6"][k]) for k in B["q6"]))
 
+# Percentages are computed from unrounded values and rounded ONCE, to one decimal,
+# only when printed. 'full' shows more decimals so near-ties at the rounding edge are visible.
+def pct1(x): return f"{x:.1f}%"
+def pct_full(x): return f"{x:.4f}%"
+print("\n== Final percentages (unrounded value -> one decimal, rounded once) ==")
+for name, series in (("Q2 gap", A["q2"]["gap_pct"]), ("Q4 change", A["q4"]["pct"]), ("Q6 tax rate", A["q6"]["pct"])):
+    print(f"-- {name}")
+    for k, x in series.sort_values(ascending=False).items():
+        print(f"  {k:50s} {pct_full(x):>12s}  ->  {pct1(x)}")
+
 pd.set_option("display.width", 200); pd.set_option("display.float_format", lambda x: f"{x:,.2f}")
 print("rows:", len(df), "valid:", len(v))
 for k in ["q1", "q2", "q3", "q4", "q5", "q6"]:
