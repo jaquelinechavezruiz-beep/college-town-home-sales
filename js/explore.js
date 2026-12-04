@@ -175,7 +175,7 @@ function bindControls() {
   mq.addEventListener("change", place);
   window.addEventListener("pageshow", place);     // a browser can restore an old open state when coming back to the page
   place();
-  addBar("explore", panel, (slot) => document.querySelector(".results").prepend(slot), { onJump: () => { panel.open = true; } });
+  addBar("explore", panel, document.querySelector(".explore-inner"), { onJump: () => { panel.open = true; } });
 }
 
 async function copyLink() {
