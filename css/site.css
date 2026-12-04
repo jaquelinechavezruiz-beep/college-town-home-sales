@@ -319,3 +319,6 @@ th[aria-sort="ascending"] .sort-btn, th[aria-sort="descending"] .sort-btn { colo
 .chip[aria-pressed="true"] { background: var(--primary); color: var(--surface); border-color: var(--primary); }
 .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .chart-card[hidden] { display: none; }
+
+.group-note { margin: 8px 0 0; padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface); font-size: 0.95rem; }
+.q-controls .select-wrap { width: 100%; }
