@@ -2,6 +2,7 @@ import { loadData, inScope, usd, int, escapeHtml } from "./data.js";
 import { q1, q2, q3, q4, q5, q6 } from "./questions.js";
 import { drawAll } from "./charts.js";
 import { initExplore, drawCharts as drawExplore } from "./explore.js";
+import { syncTopbarHeight } from "./stickybar.js";
 import { initInsights } from "./insights.js";
 import { initInteractive, drawInteractive } from "./interactive.js";
 
@@ -88,4 +89,5 @@ async function main() {
     $("loading").innerHTML = "Sorry, the sales data could not be loaded. Please reload the page. <small>" + escapeHtml(err.message) + "</small>";
   }
 }
+syncTopbarHeight();
 main();

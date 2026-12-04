@@ -1,4 +1,5 @@
 // The Explore section: shared filters, key numbers and two charts that follow the filters.
+import { addBar, setBarText } from "./stickybar.js";
 import { inScope, median, groupBy, usd, int, escapeHtml as h, shortCampus } from "./data.js";
 import { defaultState, applyFilters, toQuery, fromQuery, EXPLORE_KEYS } from "./filters.js";
 import { updateUrl } from "./urlstate.js";
@@ -174,6 +175,7 @@ function bindControls() {
   mq.addEventListener("change", place);
   window.addEventListener("pageshow", place);     // a browser can restore an old open state when coming back to the page
   place();
+  addBar("explore", panel, (slot) => document.querySelector(".results").prepend(slot), { onJump: () => { panel.open = true; } });
 }
 
 async function copyLink() {
@@ -227,6 +229,7 @@ function updateCards() {
   $("explore-summary").textContent = n === 0
     ? `0 of ${int(SCOPE.length)} sales match your filters.`
     : `${int(n)} of ${int(SCOPE.length)} sales match your filters${state.areaType ? " in " + describeArea() : ""}.`;
+  setBarText("explore", `${int(n)} sales match`);
   $("c-count").textContent = int(n);
   $("c-count-sub").textContent = n === SCOPE.length ? "All sales in scope" : `${((n / SCOPE.length) * 100).toFixed(1)}% of all sales in scope`;
   if (n === 0) {
