@@ -2,10 +2,11 @@ import { loadData, inScope, usd, int, escapeHtml } from "./data.js";
 import { q1, q2, q3, q4, q5, q6 } from "./questions.js";
 import { drawAll } from "./charts.js";
 import { initExplore, drawCharts as drawExplore } from "./explore.js";
+import { initInteractive, drawInteractive } from "./interactive.js";
 
 const $ = (id) => document.getElementById(id);
 let results = null;
-const redraw = () => { drawAll(results); drawExplore(); };
+const redraw = () => { drawAll(results); drawExplore(); drawInteractive(); };
 
 // ---------- Light and dark mode ----------
 const root = document.documentElement;
@@ -73,6 +74,7 @@ async function main() {
     fillIntro(rows);
     drawAll(results);
     initExplore(rows);
+    initInteractive(rows);
     $("loading").hidden = true;
     document.body.classList.add("loaded");
   } catch (err) {

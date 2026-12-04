@@ -4,6 +4,7 @@ import { inScope } from "./data.js";
 export const YEARS = ["2023", "2024", "2025", "2026"];
 export const BEDS = ["1", "2", "3", "4", "5+"];
 export const SORT_KEYS = ["city", "campus", "date", "price", "beds", "baths", "miles", "year", "dom"];
+export const EXPLORE_KEYS = ["campus", "city", "level", "year", "beds", "pmin", "pmax", "dmin", "dmax", "basement", "fireplace", "a", "b", "sort", "dir", "page"];
 export const FEATURES = ["any", "yes", "no", "unknown"];   // blank in the data = unknown, never "no"
 
 export function defaultState(bounds) {

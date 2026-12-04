@@ -1,6 +1,7 @@
 // The Explore section: shared filters, key numbers and two charts that follow the filters.
 import { inScope, median, groupBy, usd, int, escapeHtml as h, shortCampus } from "./data.js";
-import { defaultState, applyFilters, toQuery, fromQuery } from "./filters.js";
+import { defaultState, applyFilters, toQuery, fromQuery, EXPLORE_KEYS } from "./filters.js";
+import { updateUrl } from "./urlstate.js";
 import { readPalette, palette, make, base, endLabel, legend, wrap, isNarrow } from "./charts.js";
 import { mapAvailable, initMap, setTheme, updateMarkers, resizeMap } from "./mapview.js";
 
@@ -187,8 +188,7 @@ async function copyLink() {
 
 // ---------- Update everything ----------
 function writeUrl() {
-  const q = toQuery(state, BOUNDS).toString();
-  history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+  updateUrl(EXPLORE_KEYS, toQuery(state, BOUNDS));
 }
 
 function priceHint() {
