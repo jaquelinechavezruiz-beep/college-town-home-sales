@@ -72,6 +72,8 @@ export function base({ title, xTitle, xTitleShort, yTitle, horizontal = true, to
         backgroundColor: P.surface, titleColor: P.text, bodyColor: P.text,
         borderColor: P.border, borderWidth: 1, padding: 10, cornerRadius: 6, displayColors: false,
         titleFont: { weight: 700 },
+        // solid and instant, so it never shows through to labels underneath
+        animation: { duration: 0 }, animations: { numbers: { duration: 0 }, opacity: { duration: 0 } },
       }, tooltip),
       datalabels: { display: false },
     },

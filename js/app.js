@@ -90,4 +90,15 @@ async function main() {
   }
 }
 syncTopbarHeight();
+
+// Back to top: a small button that appears after scrolling down
+const toTop = $("to-top");
+const showTop = () => { toTop.hidden = window.scrollY < 800; };
+window.addEventListener("scroll", showTop, { passive: true });
+showTop();
+toTop.addEventListener("click", (e) => {
+  e.preventDefault();      // keep the address free of #top so shared links stay as they are
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  document.querySelector(".brand").focus({ preventScroll: true });
+});
 main();
