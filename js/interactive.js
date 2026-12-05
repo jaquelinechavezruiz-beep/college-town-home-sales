@@ -243,6 +243,27 @@ function draw8(error) {
 }
 
 // ---------- Q9: line chart, sales per month ----------
+// Months outside the dates the data covers are shaded and labeled "No data" instead of being drawn as 0
+const noDataBand = { id: "noData", beforeDatasetsDraw(chart, _a, opt) {
+  if (!opt || !opt.mask || !opt.mask.some(Boolean)) return;
+  const { ctx, chartArea: a, scales: { x } } = chart;
+  const px = (i) => x.getPixelForValue(i), n = opt.mask.length;
+  let i = 0;
+  while (i < n) {
+    if (!opt.mask[i]) { i++; continue; }
+    let j = i; while (j + 1 < n && opt.mask[j + 1]) j++;
+    const left = i === 0 ? a.left : (px(i - 1) + px(i)) / 2, right = j === n - 1 ? a.right : (px(j) + px(j + 1)) / 2;
+    ctx.save();
+    ctx.fillStyle = opt.color; ctx.globalAlpha = 0.7; ctx.fillRect(left, a.top, right - left, a.bottom - a.top);
+    ctx.globalAlpha = 1; ctx.strokeStyle = opt.line; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+    ctx.strokeRect(left + 0.5, a.top + 0.5, right - left - 1, a.bottom - a.top - 1);
+    ctx.setLineDash([]); ctx.fillStyle = opt.line; ctx.font = "600 12px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(right - left > 70 ? "No data" : "No", (left + right) / 2, (a.top + a.bottom) / 2);
+    if (right - left <= 70) ctx.fillText("data", (left + right) / 2, (a.top + a.bottom) / 2 + 15);
+    ctx.restore();
+    i = j + 1;
+  }
+} };
 function draw9() {
   const P = palette();
   const { q9city: city, q9year: yearText } = state, year = Number(yearText);
@@ -265,21 +286,27 @@ function draw9() {
     (r.peaks.length === 1
       ? `<strong>${peakNames[0]}</strong> had the most, with <strong>${int(r.top)}</strong> sales.`
       : `<strong>${joinList(peakNames)}</strong> tie for the most, with <strong>${int(r.top)}</strong> sales each.`) +
-    (nOut ? ` The data only covers ${MONTH_NAMES[first % 12]} ${Math.floor(first / 12)} to ${MONTH_NAMES[last % 12]} ${Math.floor(last / 12)}, so ${nOut} ${nOut === 1 ? "month" : "months"} of ${year} cannot have sales.` : "");
-  $("q9-note").textContent = `Counts every row with a sale date in ${year} for ${city}, whatever its price. The ${int(r.total)} sales are the 12 monthly counts added together; months with no sales show 0.`;
-  legend("q9-legend", [{ color: P.accent, label: r.peaks.length > 1 ? "Busiest months (tied)" : "Busiest month" }, { color: P.primary, label: "Other months" }]);
+    (nOut ? ` The data only covers ${MONTH_NAMES[first % 12]} ${Math.floor(first / 12)} to ${MONTH_NAMES[last % 12]} ${Math.floor(last / 12)}, so ${nOut} ${nOut === 1 ? "month" : "months"} of ${year} ${nOut === 1 ? "is" : "are"} shown as no data, not as 0.` : "");
+  const dates = ROWS.map((x) => x.saleDate).filter(Boolean).sort();
+  const nice = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const partial = [];
+  if (Math.floor(first / 12) === year) partial.push(`the data starts on ${nice(dates[0])}, so ${MONTH_NAMES[first % 12]} ${year} is a partial month`);
+  if (Math.floor(last / 12) === year) partial.push(`the data ends on ${nice(dates.at(-1))}, so ${MONTH_NAMES[last % 12]} ${year} is a partial month`);
+  $("q9-note").textContent = `Counts every row with a sale date in ${year} for ${city}, whatever its price. The ${int(r.total)} sales are the 12 monthly counts added together; a month with data but no sales shows 0.` +
+    (nOut ? ` Shaded months fall outside the dates the data covers.` : "") + (partial.length ? ` Note that ${partial.join(", and ")}.` : "");
+  legend("q9-legend", [{ color: P.accent, label: r.peaks.length > 1 ? "Busiest months (tied)" : "Busiest month" }, { color: P.primary, label: "Other months" }].concat(nOut ? [{ color: P.grid, label: "No data collected" }] : []));
   const narrow = isNarrow(), pk = new Set(r.peaks.map((m) => m - 1));
   const o = base({ title: `Sales per month in ${city}, ${year}`, xTitle: "Month of sale", yTitle: narrow ? "Sales" : "Number of sales", horizontal: false,
     tooltip: { callbacks: { title: (items) => `${MONTH_NAMES[items[0].dataIndex]} ${year}`, label: (c) => `${int(c.parsed.y)} ${c.parsed.y === 1 ? "sale" : "sales"}` } } });
   o.scales.x = { title: o.scales.x.title, grid: { display: false }, ticks: { color: P.muted, autoSkip: false, maxRotation: 0, font: { size: narrow ? 10 : 12 } } };
   o.scales.y = { title: o.scales.y.title, beginAtZero: true, grace: "12%", grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
   o.plugins.datalabels = endLabel((v) => int(v), { align: "top", anchor: "end", offset: 2, font: { weight: 600, size: narrow ? 9 : 11 },
-    display: (ctx) => !narrow || pk.has(ctx.dataIndex) });
+    display: (ctx) => ctx.raw !== null && (!narrow || pk.has(ctx.dataIndex)) });
   make("q9-chart", narrow ? 320 : 380, { type: "line", data: {
     labels: MONTHS,
-    datasets: [{ data: r.counts, borderColor: P.primary, backgroundColor: P.primary, borderWidth: 2.5, tension: 0, pointRadius: r.counts.map((_, i) => (pk.has(i) ? 7 : 4)),
+    datasets: [{ data: r.counts.map((c, i) => (outside[i] ? null : c)), spanGaps: false, borderColor: P.primary, backgroundColor: P.primary, borderWidth: 2.5, tension: 0, pointRadius: r.counts.map((_, i) => (pk.has(i) ? 7 : 4)),
       pointBackgroundColor: r.counts.map((_, i) => (pk.has(i) ? P.accent : P.primary)), pointBorderColor: r.counts.map((_, i) => (pk.has(i) ? P.accent : P.primary)) }],
-  }, options: o }, `Line chart of sales per month in ${city} in ${year}. Busiest: ${peakNames.join(", ")} with ${r.top} sales. Total ${r.total}.`);
+  }, options: Object.assign(o, { plugins: Object.assign(o.plugins, { noData: { mask: outside, color: P.grid, line: P.muted } }) }), plugins: [noDataBand] }, `Line chart of sales per month in ${city} in ${year}. Busiest: ${peakNames.join(", ")} with ${r.top} sales. Total ${r.total}.`);
 }
 
 // ---------- Q10: histogram of distance to campus ----------

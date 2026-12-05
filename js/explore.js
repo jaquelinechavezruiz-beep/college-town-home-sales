@@ -316,9 +316,10 @@ function histogramBins(prices) {
 }
 // "$300K\u2013$350K". The last bar always ends at the highest price actually in it.
 const bandEnd = (b, isLast) => (isLast || b.to === null ? b.max : b.to);
-const bandLabel = (b, isLast) => {
+// Axis labels: the band's start and end on two short horizontal lines, so nothing has to be rotated
+const bandTick = (b, isLast) => {
   const end = bandEnd(b, isLast);
-  return b.from === end ? compact(b.from) : `${compact(b.from)}\u2013${compact(end)}`;
+  return b.from === end ? [compact(b.from)] : [compact(b.from), "to " + compact(end)];
 };
 const bandRange = (b, isLast) => {                   // exact dollars, both ends included
   const end = isLast || b.to === null ? b.max : b.to - 1;
@@ -348,10 +349,10 @@ function drawHistogram(P, emptyAll) {
     } } });
   o.animation = false;
   o.scales.x = { title: o.scales.x.title, grid: { display: false },
-    ticks: { color: P.muted, autoSkip: false, minRotation: 50, maxRotation: 50, font: { size: isNarrow() ? 10 : 11 } } };
+    ticks: { color: P.muted, autoSkip: true, maxRotation: 0, minRotation: 0, font: { size: isNarrow() ? 10 : 11 } } };
   o.scales.y = { title: o.scales.y.title, beginAtZero: true, grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
   make("hist-chart", isNarrow() ? 330 : 380, { type: "bar", data: {
-    labels: bins.map((b, i) => bandLabel(b, i === bins.length - 1)),
+    labels: bins.map((b, i) => bandTick(b, i === bins.length - 1)),
     datasets: [{ data: bins.map((b) => b.count), backgroundColor: P.primary, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }],
   }, options: o }, `Histogram of sale prices for the ${int(current.length)} sales that match the filters, in price bands.`);
 }
