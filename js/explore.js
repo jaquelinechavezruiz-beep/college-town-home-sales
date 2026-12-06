@@ -339,7 +339,7 @@ function drawHistogram(P, emptyAll) {
   $("hist-chart").parentElement.hidden = false;
   const bins = histogramBins(current.map((r) => r.price));
   const last = bins.at(-1);
-  legend("hist-legend", [{ color: P.primary, label: "Sales in each price band" }]);
+  legend("hist-legend", [{ color: P.accent, label: "Sales in each price band" }]);
   $("hist-note").textContent = `Each bar counts the matching sales in one price band, from its lower price up to just below the next one. ` +
     `The last bar ${last.from === last.max ? `is the highest price, ${usd(last.max)}` : `covers ${usd(last.from)} to ${usd(last.max)}, the highest price among these sales`}.`;
   const o = base({ title: "How many sales at each price", xTitle: "Sale price band (US dollars)", xTitleShort: "Sale price band", yTitle: "Number of sales", horizontal: false,
@@ -353,7 +353,7 @@ function drawHistogram(P, emptyAll) {
   o.scales.y = { title: o.scales.y.title, beginAtZero: true, grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
   make("hist-chart", isNarrow() ? 330 : 380, { type: "bar", data: {
     labels: bins.map((b, i) => bandTick(b, i === bins.length - 1)),
-    datasets: [{ data: bins.map((b) => b.count), backgroundColor: P.primary, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }],
+    datasets: [{ data: bins.map((b) => b.count), backgroundColor: P.accent, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }],
   }, options: o }, `Histogram of sale prices for the ${int(current.length)} sales that match the filters, in price bands.`);
 }
 
