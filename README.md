@@ -40,7 +40,7 @@ An interactive data website about 35,442 home sales around 11 US university camp
 
 ## The price rule
 
-Some prices in the dataset are impossible, such as a sale at $0 or one over $80 million. Unless a question says otherwise, the site uses only sales from $10,000 to $5,000,000 (both included). Q2, the all-rows ranking in Q3, and Q9 use all rows because they ask for it. The "Data & methods" section on the site has the full list of rules.
+The range from $10,000 to $5,000,000 is a scope rule, not a claim that every price outside it is wrong. It removes clear errors, such as a $0 sale, and a few very high sales, some of which may be real luxury homes (the highest, $81.5 million in Athens, is an extreme outlier). Unless a question says otherwise, the site uses only sales from $10,000 to $5,000,000 (both included). Q2, the all-rows ranking in Q3, and Q9 use all rows because they ask for it. The "Data & methods" section on the site has the full list of rules.
 
 ## How it was built
 

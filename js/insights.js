@@ -25,7 +25,7 @@ export function initInsights(rows, q3) {
   const unchanged = list.length - meanMovers.length;
 
   $("p1-text").innerHTML =
-    `<p><strong>The problem:</strong> some prices in the data are impossible. ${int(low.length)} sales are under $10,000 and ${int(high.length)} are over $5,000,000, up to ${usd(top.price)} in ${h(topCity)}. ` +
+    `<p><strong>The problem:</strong> some prices in the data look wrong. ${int(low.length)} sales are under $10,000 and ${int(high.length)} are over $5,000,000. The range from $10,000 to $5,000,000 is a scope rule, not a claim that every price outside it is wrong. It removes clear errors, such as a $0 sale, and a few very high sales, some of which may be real luxury homes. The highest, ${usd(top.price)} in ${h(topCity)}, is an extreme outlier. ` +
     `<strong>My rule:</strong> keep only sales from $10,000 to $5,000,000, both included, and use that rule for every number except Q2, the all-rows ranking in Q3, and Q9, which the questions ask for with all rows. ` +
     `That removes ${int(low.length + high.length)} of ${int(rows.length)} rows (${pct(((low.length + high.length) / rows.length) * 100, { digits: 2 })}).</p>` +
     `<p><strong>The effect:</strong> medians barely care, but means do. With all rows, ${h(biggestDrop.name)}'s mean is ${usd(meanAll.get(biggestDrop.name))}; with the rule it is ${usd(meanOk.get(biggestDrop.name))}, ${pct(biggestDrop.mean_drop)} lower. ` +
