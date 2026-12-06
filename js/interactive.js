@@ -349,7 +349,7 @@ function draw10(error) {
   $("q10-answer").innerHTML = `Near <strong>${where}</strong>, the median distance to campus is <strong>${days(r.median)} miles</strong>, from <strong>${plural(r.n, "sale")}</strong> ${cond}. ` +
     `They range from ${days(r.min)} to ${days(r.max)} miles.` + (r.n < 10 ? ` With only ${plural(r.n, "sale")}, this median can change a lot with one sale.` : "");
   $("q10-note").textContent = `Each bar counts the matching sales whose distance falls in that band (a band includes its lower end). The dashed line is the median, ${days(r.median)} miles. Only sales priced from $10,000 to $5,000,000 are used.`;
-  legend("q10-legend", [{ color: P.primary, label: "Sales in each distance band" }, { color: P.accent, label: "Median distance" }]);
+  legend("q10-legend", [{ color: P.accent, label: "Sales in each distance band" }, { color: P.primary, label: "Median distance" }]);
   const span = r.max;
   const step = [0.1, 0.25, 0.5, 1, 2, 5].find((s) => span / s <= 14) || 10;
   const nBins = Math.floor(r.max / step) + 1, counts = Array(nBins).fill(0);
@@ -362,7 +362,7 @@ function draw10(error) {
   o.animation = false;
   o.scales.x = { title: o.scales.x.title, grid: { display: false }, ticks: { color: P.muted, autoSkip: true, maxRotation: 50, minRotation: narrow ? 50 : 0, font: { size: narrow ? 10 : 11 } } };
   o.scales.y = { title: o.scales.y.title, beginAtZero: true, grace: "8%", grid: { color: P.grid }, ticks: { color: P.muted, precision: 0, callback: (v) => int(v) } };
-  o.plugins.medianLine = { step, value: r.median, color: P.accent, label: `Median ${days(r.median)} mi` };
-  const cfg = { type: "bar", data: { labels, datasets: [{ data: counts, backgroundColor: P.primary, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }] }, options: o, plugins: [medianLine] };
+  o.plugins.medianLine = { step, value: r.median, color: P.primary, label: `Median ${days(r.median)} mi` };
+  const cfg = { type: "bar", data: { labels, datasets: [{ data: counts, backgroundColor: P.accent, borderRadius: 2, categoryPercentage: 1, barPercentage: 0.96 }] }, options: o, plugins: [medianLine] };
   make("q10-chart", narrow ? 330 : 380, cfg, `Histogram of the distance to campus for ${r.n} matching sales near ${shortCampus(campus)}. Median ${days(r.median)} miles.`);
 }

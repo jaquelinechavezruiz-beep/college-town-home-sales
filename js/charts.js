@@ -10,7 +10,7 @@ export function readPalette() {
   const g = (n) => s.getPropertyValue(n).trim();
   P = { text: g("--text"), muted: g("--muted"), grid: g("--grid"), surface: g("--surface"),
         border: g("--border"), quiet: g("--quiet"), primary: g("--primary"),
-        accent: g("--accent"), accent2: g("--accent2"), negative: g("--negative") };
+        accent: g("--accent"), accent2: g("--accent2"), negative: g("--negative"), aquaLight: g("--aqua-light") };
   Chart.defaults.font.family = '"Inter", system-ui, sans-serif';
   Chart.defaults.font.size = 12;
   Chart.defaults.color = P.muted;
@@ -198,7 +198,7 @@ function drawQ4(r) {
       joinList(dec.slice().reverse().map((c) => `<strong>${h(shortCampus(c.name))}</strong> (${pct(c.change)})`)) + "."
       : "No campus area had a decrease.");
   $("q4-note").textContent = "Sales with a sale price from $10,000 to $5,000,000, grouped by sale year. Change = (2025 median − 2024 median) ÷ 2024 median.";
-  legend("q4-legend", [{ color: P.accent, label: "Largest increase" }, { color: P.quiet, label: "Other increases" }, { color: P.negative, label: "Decrease" }]);
+  legend("q4-legend", [{ color: P.accent, label: "Largest increase" }, { color: P.aquaLight, label: "Other increases" }, { color: P.primary, label: "Decrease" }]);
   const o = base({ title: "Change in median sale price, 2024 to 2025", xTitle: "Change in median sale price (%)", xTitleShort: "Change in median price (%)", yTitle: "Campus area",
     tooltip: { callbacks: {
       title: (items) => r.list[items[0].dataIndex].name,
@@ -212,7 +212,7 @@ function drawQ4(r) {
   make("q4-chart", r.list.length * 34 + 100, { type: "bar", data: {
     labels: r.list.map((c) => c.name),
     datasets: [{ data: r.list.map((c) => c.change), borderRadius: 3,
-      backgroundColor: r.list.map((c) => (c.change < 0 ? P.negative : big.has(c.name) ? P.accent : P.quiet)) }],
+      backgroundColor: r.list.map((c) => (c.change < 0 ? P.primary : big.has(c.name) ? P.accent : P.aquaLight)) }],
   }, options: o }, `Bar chart of the percent change in median sale price from 2024 to 2025 for each campus area. ${shortCampus(r.largest[0].name)} rose most, ${pct(r.largest[0].change, { signed: true })}.`);
 }
 

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="css/site.css?v=13">
+  <link rel="stylesheet" href="css/site.css?v=14">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -68,11 +68,15 @@
 
   <main id="top">
     <section class="hero">
-      <svg class="logo hero-logo" viewBox="0 0 64 40" aria-hidden="true" focusable="false"><use href="#logo-mark"/></svg>
-      <p class="eyebrow">Home sales around 11 university campuses</p>
-      <h1>College Town Home Sales</h1>
-      <p class="lede">What do homes sell for near a campus, how fast do they sell, and what do owners pay in tax?
-        Each question below is answered from the data, with a chart.</p>
+      <div class="hero-top">
+        <div class="hero-text">
+          <h1><span class="t1">College Town</span> <span class="t2">Home Sales</span></h1>
+          <p class="tagline">Home sales around 11 university campuses</p>
+          <p class="lede">What do homes sell for near a campus, how fast do they sell, and what do owners pay in tax?
+            Each question below is answered from the data, with a chart.</p>
+        </div>
+        <div class="hero-tile" aria-hidden="true"><svg class="logo hero-logo" viewBox="0 0 64 40" focusable="false"><use href="#logo-mark"/></svg></div>
+      </div>
       <dl class="stats" aria-label="About the data">
         <div><dt>Sales in the dataset</dt><dd id="stat-rows">…</dd></div>
         <div><dt>Sales from $10,000 to $5,000,000</dt><dd id="stat-valid">…</dd></div>
@@ -82,6 +86,17 @@
       </dl>
       <p class="loading" id="loading" role="status">Loading the sales data…</p>
     </section>
+
+    <nav class="howto" aria-labelledby="howto-h">
+      <h2 id="howto-h">How to use this site</h2>
+      <ol class="howto-steps">
+        <li><a href="#explore"><span class="howto-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></span><span class="howto-name">Explore</span><span class="howto-desc">Filter the sales, use the map and compare two areas.</span></a></li>
+        <li><a href="#group-1"><span class="howto-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="howto-name">Q1&ndash;Q6</span><span class="howto-desc">Read the answers for the whole dataset.</span></a></li>
+        <li><a href="#group-2"><span class="howto-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></span><span class="howto-name">Q7&ndash;Q10</span><span class="howto-desc">Set your own bedrooms, prices, city or campus.</span></a></li>
+        <li><a href="#insights"><span class="howto-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3Z"/></svg></span><span class="howto-name">Insights</span><span class="howto-desc">See the data-quality check and how the site was made.</span></a></li>
+      </ol>
+    </nav>
+
 
     <section class="explore" id="explore" aria-labelledby="explore-h">
       <div class="explore-inner">
@@ -461,6 +476,6 @@
 
   <a class="to-top" id="to-top" href="#top" hidden aria-label="Back to top"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 
-  <script type="module" src="js/app.js?v=12"></script>
+  <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>
