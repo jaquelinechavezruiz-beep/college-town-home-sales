@@ -1,7 +1,17 @@
 # Scripts
 
-Scripts that make data files for the site go here. An example is a script that writes a small JSON summary from `data/college_town_home_sales.csv`, so the site doesn't have to load the full 9 MB file.
+Scripts that make files from the dataset or check the site's numbers. None of them changes the five dataset files in `data/`. Run them from the repository root.
 
-If the site reads a file that a script made, commit both the script and the file it makes. Say in the main README how to run the script, so anyone can rerun it and get the same file.
+- `make_site_data.py` makes `data/site_data.json`, the data file the site reads, from `data/college_town_home_sales.csv`. It needs only Python 3.
 
-Unless you switch to a framework that needs a build step (and update `.github/workflows/pages.yml` to match), the site must work as committed: GitHub Pages publishes the files as they are.
+  ```
+  python3 scripts/make_site_data.py
+  ```
+
+- `verify_answers.py` computes the Q1 to Q6 answers two independent ways (pandas on the CSV, and plain Python on `data/site_data.json`) and says whether they agree. It writes nothing and needs pandas.
+
+  ```
+  python3 scripts/verify_answers.py
+  ```
+
+If the site reads a file a script made, both are committed. GitHub Pages publishes the files as they are, with no build step.
