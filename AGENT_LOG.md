@@ -1,18 +1,10 @@
 # Agent log
 
-Add a dated entry each time you work with your AI coding agent, with the newest entry at the bottom. Each entry records what you asked the agent, what it produced, and what you checked or changed. Paste your key prompts in exactly as you typed them. Include at least one time the agent got something wrong, and how you caught it.
-
-Copy this outline for each entry:
-
-## YYYY-MM-DD: What you worked on
-
-- **Asked:** "Paste your prompt here."
-- **Agent produced:** What it made or changed.
-- **Checked or changed:** How you checked it, and what you fixed.
+A dated entry for each round of work with the AI coding agent, newest at the bottom: what I asked, what the agent produced, and what I checked or changed.
 
 ---
 
-**Note on AI use:** The coding agent was Claude Code, connected to this repository. I also used Claude (chat) to plan the steps, write and improve my prompts before sending them to the coding agent, make a design mockup of the new look before building it, and walk me through pull requests and merges. My prompts were written in Spanish, so they appear below in Spanish, as I typed them.
+**Note on AI use:** The coding agent was Claude Code, connected to this repository. I also used Claude (chat) to plan the steps, write and improve my prompts before sending them to the coding agent, make a design mockup of the new look before building it, and walk me through pull requests and merges. My prompts were written in Spanish, so the Part 1 prompts appear below in Spanish, as I typed them.
 
 ---
 
@@ -213,3 +205,21 @@ Copy this outline for each entry:
   - **How the mistakes were caught:** I caught the map problem myself while testing the live site. The agent then found a second mistake of its own: the last version already had a min-above-max hint, but the agent had tested it only in Chromium (Chrome and Edge). The boxes were type="number". Firefox and Safari let you type commas or "$" into those boxes but then give the page an empty value, so a price like "500,000" was silently ignored there: no filter and no hint. Chromium hid the problem by dropping those characters as you typed. Firefox and Safari are not installed in the agent's test environment, so this fix was checked in Chromium, and it no longer depends on how each browser handles number boxes.
   - Tests: seven typed inputs, with the price counts checked against the CSV (12,541 at $500,000 or more; 13,753 from $200,000 to $400,000; 32,094 at $900,000 or less). An empty result after zooming to Davis returned the map to the US-wide view at zoom 5. The full test suite from the last session still passes, with no errors.
   - **My checks:** After merging pull request #5, I tested on the live site: $500,000 min and $100,000 max showed the warning and "No sales match these filters", and the map stayed on the US; "250k" showed the whole-dollars hint; $200,000 to $400,000 showed 13,753 sales, the same number the agent computed from the CSV.
+
+## 2026-12-03 to 2026-12-06: Part 2, the report site (Q1 to Q10, Explore, Insights, design rounds)
+
+This entry summarizes Part 2 in rounds. Each round was one pull request (#7 to #22) that I reviewed and tested on the live site before merging. The agent was Claude Code on the web, with Sonnet 5.5. I do not repeat the prompts here; each pull request has its description and the agent's checks.
+
+- **Asked and produced, round by round:**
+  - **Data and answers (#7).** A data file, `data/site_data.json`, made by `scripts/make_site_data.py`, and `scripts/verify_answers.py`, which checks Q1 to Q6 two ways. The site was rebuilt from the Part 1 map page into a report page with Q1 to Q6, charts and a light/dark toggle.
+  - **Explore (#8 to #12).** Shared filters, key numbers, a shareable link and charts (#8); a map filter and a side-by-side comparison (#9); a map fix (#10); a sortable table of matching sales (#11); a menu button on phones and a Filters panel that starts folded on narrow screens (#12).
+  - **Q7 to Q10 (#13, #14).** The four questions where the visitor chooses the settings, with a shared note, an empty-histogram message and a single Q8 error message.
+  - **Insights and Data & methods (#15, #16).** Insight P1 (why prices need a rule, with a before/after table), Insight P2 (working with a coding agent), and the Data & methods section.
+  - **Design rounds 1 to 5 (#17 to #22).** One font (Inter) and a clearer type hierarchy; group headings, sticky controls and a phone settings bar; a new logo, wider layout on large screens, solid tooltips and a back-to-top button; a new palette with a light hero, solid tiles, a how-to strip and dark mode; white text on every tile, wider content on 2000 px screens and shorter Q10 bar text. After round 5, the Campus areas tile became greyish lavender (#6A6494, 5.4:1 with white text), in light and dark mode.
+  - **Final round.** The README now describes the whole project (it still described the Part 1 map), and the leftover template text was removed.
+- **Mistakes the agent made, and how they were caught:**
+  - **Rounding.** Illinois showed +7.5% instead of +7.6% because the agent rounded twice. The independent pandas check also found 1,919 instead of 1,918 sales for Gainesville in 2025. Percentages are now rounded once, from unrounded values (commit 57f921b).
+  - **Map tiles.** On the live site the map showed "API KEY REQUIRED". The agent's tests could not load the tiles, so only I saw it. The map now uses OpenStreetMap tiles, which need no key (#10).
+  - **Phone menu.** My iPhone showed the menu wrapping onto two rows, which the agent's tests did not show. It was replaced with a menu button (#12).
+  - **Phone settings bar.** The bar did not appear on iOS Safari. It was replaced with one fixed bar instead of zero-height sticky slots (#19).
+- **Checked or changed:** I compared the agent's numbers with a separate Claude chat that ran its own pandas calculations on the CSV, including settings the agent had not tested, before approving each step. I reviewed each pull request and tested the result on the live site before merging.

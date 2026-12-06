@@ -1,63 +1,71 @@
-# College Town Home Explorer
+# College Town Home Sales
 
-## What this site is for
+An interactive data website about 35,442 home sales around 11 US university campuses, collected in March 2026. It answers ten questions about prices, time on the market, property tax and distance to campus, and lets visitors explore the sales themselves.
 
-College Town Home Explorer is an interactive map of home sales around 11 university campuses in the United States. It is for students, families and anyone curious about housing near a campus, and it helps answer questions such as:
+**Live site:** https://jaquelinechavezruiz-beep.github.io/college-town-home-sales/
 
-- What do homes near a given university sell for?
-- How do prices change with the number of bedrooms, the distance to campus or the age of the home?
-- How do the college towns compare with each other?
+## What the site answers
 
-**How to use it**
+**Questions 1 to 6 (the whole dataset)**
 
-- **Map.** Each point is one completed sale. Nearby sales are grouped into clusters that show how many sales they hold; zoom in to split them apart, and click a sale to see its city, price, bedrooms, bathrooms and sale date. A cluster's colour (beige for a few sales, navy for many) shows how many sales it groups, not their prices.
-- **Filters.** In the left panel, choose a **University**, type a **Price range** (minimum and maximum, in whole dollars), and pick **Bedrooms** (1 to 5+), **Distance to campus** (under 1 mile, 1–3, 3–5 or over 5 miles) and **Year built** (before 1970, 1970–1999, 2000 or later). All filters combine, and the map, the bar above it and the cards update together.
-- **Reset filters.** The button sets every filter back to "Any" and all universities.
-- **Summary cards.** The four cards above the map describe the sales that match the filters: **Sales shown**, **Median price**, **Price range** (lowest to highest sale) and **Median size** (bedrooms and bathrooms). If nothing matches, they say "No sales match these filters" and the map goes back to its starting view.
+1. Which city has the highest median sale price?
+2. Which city's mean sale price is furthest above its median?
+3. Which cities change rank when sales outside $10,000 to $5,000,000 are removed?
+4. How did each campus area's median price change from 2024 to 2025?
+5. Which campus areas sell homes slowest and fastest?
+6. Which campus area has the highest property tax burden?
 
-The "Data notes" section at the bottom of the page explains how every figure is defined.
+**Questions 7 to 10 (you choose the settings)**
 
-## Live site
+7. For a chosen number of bedrooms, which city has the lowest median sale price?
+8. For a chosen price range, which city has the shortest median days on market?
+9. For a chosen city and year, how many sales were recorded in each month?
+10. For a chosen campus area, budget and number of bedrooms, how far from campus are the homes?
 
-https://jaquelinechavezruiz-beep.github.io/college-town-home-sales/
+**Explore the sales**
 
-## Data notes
+- Filters for campus area or city, sale year, bedrooms, price range, distance to campus (slider and boxes), basement and fireplace. A blank value in the data is shown as "Unknown", never as "No".
+- Key numbers that update with the filters: number of sales, median sale price, median days on market and median miles to campus.
+- A map of campus areas or cities, a bar chart and a histogram, all driven by the same filters.
+- A side-by-side comparison of two areas.
+- A sortable, paged table of the individual sales that match.
+- A "Copy link" button that saves the current filters in the web address, so a view can be shared.
 
-All numbers below come from `data/college_town_home_sales.csv` or from `data/map_sales.json`, which is made from it. The site reads its own counts from `data/map_sales.json` instead of typing them in by hand.
+**Insights**
 
-- **Price rule.** Some prices in the dataset are impossible, including a sale at $0 and one over $80 million. The site leaves out every sale under $10,000 (40 sales) and every sale over $5,000,000 (31 sales), so it shows 35,371 of the 35,442 sales in the dataset. Every figure on the site uses only those 35,371 sales.
-- **Missing values.** Among the sales shown, 6 have no sale date, 14 have no number of bathrooms and 1 has no year built. A blank is never treated as zero. In a popup, a missing value says "Not recorded". A sale with a missing value is left out only while a filter on that field is active; for example, the sale with no year built drops out when you choose a year range and stays in when Year built is "Any". The median bathrooms on the cards leave out the sales with no bathroom count.
-- **Nearest campus.** Each sale belongs to the campus nearest to the home's own coordinates, measured in a straight line (the dataset's `university` and `miles_to_campus` columns). The city name plays no part. Distance bands use straight-line miles: under 1 is less than 1.0; 1–3 is 1.0 up to but not including 3.0; 3–5 is 3.0 to 5.0; over 5 is more than 5.0.
-- **Incomplete years.** Sale dates run from 2023-03-27 to 2026-03-25, because the data was collected in March 2026. So 2023 and 2026 are only partial years: the map holds 9,583 sales in 2023 (from late March) and 1,872 in 2026 (January to March), against 11,632 in 2024 and 12,278 in 2025. Sales counts by calendar year should not be compared across those years.
-- **Shared addresses.** Some different homes, mostly condo units in State College, share one street address. No rows are removed as duplicates; every sale is kept and identified by its `listing_id`, so points at the same spot can be separate homes.
-- **Summary cards.** A median is the middle value; with an even number of sales it is the average of the two middle values, so it can fall between two real values (such as 2.25 bathrooms). Prices are shown rounded to the nearest dollar. Price limits typed in the filter include the amounts typed.
-- **Columns not used.** The site does not use `home_type`, days on market, living area, lot size or tax columns, which the data description sheet warns contain errors or need extra care.
+- *Data quality:* why prices need a rule, with a table of mean and median price by city before and after the rule.
+- *Working with a coding agent:* what I learned building the site with an AI coding agent.
 
-## How the map data is made
+**Data & methods** explains every rule behind the numbers: the price rule, how days on market is calculated, how missing values are handled, and how the answers were checked.
 
-The map reads `data/map_sales.json`, which `scripts/make_map_data.py` makes from `data/college_town_home_sales.csv`. It keeps only the columns the site needs (listing ID, location, city, state, university, price, bedrooms, bathrooms, sale date, miles to campus and year built) and leaves out sales under $10,000 or over $5,000,000. It also stores the counts the site shows in Data notes (rows in the dataset, rows left out, rows kept). It reads the CSV without changing it, and every column is read as text first, so `zipcode`, `county_fips` and `parcel_number` keep their leading zeros. To make the file again, run this from the repository root (it needs only Python 3):
+## The price rule
+
+Some prices in the dataset are impossible, such as a sale at $0 or one over $80 million. Unless a question says otherwise, the site uses only sales from $10,000 to $5,000,000 (both included). Q2, the all-rows ranking in Q3, and Q9 use all rows because they ask for it. The "Data & methods" section on the site has the full list of rules.
+
+## How it was built
+
+- Built with **Claude Code on the web**, an AI coding agent connected to this repository, using Claude Sonnet 5.5. It wrote the code and opened a pull request for each change. I wrote the prompts, reviewed every pull request, and tested each change on the live site. The prompts, what the agent produced, and the mistakes we caught are recorded in [`AGENT_LOG.md`](AGENT_LOG.md).
+- **Plain HTML, CSS and JavaScript**, with no build step: `index.html`, `css/site.css` and the scripts in `js/`.
+- Libraries loaded from cdnjs with a script tag: [Chart.js](https://www.chartjs.org/) (with the datalabels plugin) for charts, [Leaflet](https://leafletjs.com/) for the map with [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles, and [noUiSlider](https://refreshless.com/nouislider/) for the distance slider. The font is Inter from Google Fonts.
+- **GitHub Pages** publishes the repository as it is, through `.github/workflows/pages.yml`, each time `main` is updated.
+- **Every number is computed in the browser** from `data/site_data.json`. No figure on the site is typed in by hand.
+- **Numbers were checked** against independent pandas calculations on the original CSV. `scripts/verify_answers.py` does this for Q1 to Q6, and a separate Claude chat ran its own pandas calculations for the other answers and filter settings before I approved each step.
+
+## The data
+
+The dataset is `data/college_town_home_sales.csv`, and the same data is also in the Excel, SQLite, DuckDB and Parquet files in `data/`. These five files are never edited. [`docs/data_description_sheet.md`](docs/data_description_sheet.md) describes every column and its known problems.
+
+`data/site_data.json` is the small file the site reads. `scripts/make_site_data.py` makes it from the CSV. It keeps the columns the site needs and all rows, writes blank values as `null` (never 0), and does not apply the price rule, because the site applies it. To make the file again, run this from the repository root (it needs only Python 3):
 
 ```
-python3 scripts/make_map_data.py
+python3 scripts/make_site_data.py
 ```
 
-It prints `Read 35442 rows, excluded 40 under $10,000 and 31 over $5,000,000, wrote 35371 to map_sales.json`. Commit the new `data/map_sales.json` together with any change to the script.
+To rerun the check of Q1 to Q6 (it needs pandas and writes nothing):
 
-## Tools we used
-
-**How the site is built**
-
-- Plain HTML, CSS and JavaScript, with no build step: `index.html`, `css/style.css` and `js/map.js`.
-- [Leaflet](https://leafletjs.com/) 1.9.4 for the map and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) 1.5.3 for the clusters, both loaded from cdnjs with a script tag. Map tiles come from OpenStreetMap.
-- Google Fonts: Anton for titles and Open Sans for text. The logo, illustration and popup icons are original inline SVG.
-- `scripts/make_map_data.py` (Python 3, standard library only) makes `data/map_sales.json`, the small data file the site reads.
-- GitHub Pages publishes the repository as it is, through `.github/workflows/pages.yml`.
-
-**AI use**
-
-- The site was built with **Claude Code**, an AI coding agent connected to this repository. It wrote the code, checked the numbers against the CSV, tested the page in a headless browser and opened a pull request for each change.
-- I used **Claude** (chat) to plan the steps, write and improve my prompts before sending them to Claude Code, make a design mockup, and walk me through pull requests and merges.
-- I reviewed every pull request and tested each change on the live site. The prompts, what the agent produced, what I checked and the mistakes we caught are recorded in [`AGENT_LOG.md`](AGENT_LOG.md).
+```
+python3 scripts/verify_answers.py
+```
 
 ## Citation
 
