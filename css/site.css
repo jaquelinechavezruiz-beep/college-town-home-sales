@@ -21,8 +21,8 @@
   --tile-logo: #2C3E5B;
   --tile1-bg: #2C3E5B; --tile1-fg: #FFFFFF;
   --tile2-bg: #4373D2; --tile2-fg: #FFFFFF;
-  --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF;      /* deep aqua and deep green: white text passes 4.5:1 */
-  --tile4-bg: #3F7F3A; --tile4-fg: #FFFFFF;
+  --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF;      /* deep aqua and greyish lavender: white text passes 4.5:1 */
+  --tile4-bg: #6A6494; --tile4-fg: #FFFFFF;
   --display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* Type scale: size and weight carry the hierarchy */
@@ -42,7 +42,7 @@
   --quiet: #3A4A63; --aqua-light: #3F7078; --negative: #F0A58F;
   --tile-logo: #E8EEF6;
   --tile1-bg: #2F4468; --tile1-fg: #FFFFFF; --tile2-bg: #4373D2; --tile2-fg: #FFFFFF;
-  --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF; --tile4-bg: #3F7F3A; --tile4-fg: #FFFFFF;
+  --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF; --tile4-bg: #6A6494; --tile4-fg: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -53,7 +53,7 @@
     --quiet: #3A4A63; --aqua-light: #3F7078; --negative: #F0A58F;
     --tile-logo: #E8EEF6;
     --tile1-bg: #2F4468; --tile1-fg: #FFFFFF; --tile2-bg: #4373D2; --tile2-fg: #FFFFFF;
-    --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF; --tile4-bg: #3F7F3A; --tile4-fg: #FFFFFF;
+    --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF; --tile4-bg: #6A6494; --tile4-fg: #FFFFFF;
   }
 }
 
