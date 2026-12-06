@@ -93,7 +93,20 @@ syncTopbarHeight();
 
 // Back to top: a small button that appears after scrolling down
 const toTop = $("to-top");
-const showTop = () => { toTop.hidden = window.scrollY < 800; };
+const phone = matchMedia("(max-width: 700px)");
+let lastY = window.scrollY, hideTimer = 0;
+const showTop = () => {
+  const y = window.scrollY;
+  if (y < 800) { toTop.hidden = true; lastY = y; return; }
+  if (!phone.matches) { toTop.hidden = false; lastY = y; return; }
+  // On phones: only while scrolling up, and it hides again when scrolling stops, so it stays off the text
+  if (y < lastY - 8) {
+    toTop.hidden = false;
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { toTop.hidden = true; }, 2500);
+  } else if (y > lastY + 8) { toTop.hidden = true; }
+  lastY = y;
+};
 window.addEventListener("scroll", showTop, { passive: true });
 showTop();
 toTop.addEventListener("click", (e) => {

@@ -328,7 +328,8 @@ const medianLine = { id: "medianLine", afterDatasetsDraw(chart, _a, opt) {
 function draw10(error) {
   const P = palette();
   const { q10campus: campus, q10max: budget, q10beds: beds } = state;
-  setBarText("q10", error ? "Check the settings" : `${shortCampus(campus)}, ${budget === null ? "any budget" : "up to " + usd(budget)}, ${beds}+ bedrooms`);
+  const short = (b) => (b >= 1e6 && b % 1e5 === 0 ? `$${b / 1e6}M` : b >= 1000 && b % 1000 === 0 ? `$${b / 1000}K` : usd(b));
+  setBarText("q10", error ? "Check the settings" : `${shortCampus(campus)}, ${budget === null ? "no max" : short(budget) + " max"}, ${beds}+ beds`);
   if (error) {
     setHint("q10", error, true);
     $("q10-answer").textContent = "Change the settings above to see the answer.";

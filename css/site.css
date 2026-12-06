@@ -21,8 +21,8 @@
   --tile-logo: #2C3E5B;
   --tile1-bg: #2C3E5B; --tile1-fg: #FFFFFF;
   --tile2-bg: #4373D2; --tile2-fg: #FFFFFF;
-  --tile3-bg: #66B3BA; --tile3-fg: #14213A;
-  --tile4-bg: #83C176; --tile4-fg: #14213A;
+  --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF;      /* deep aqua and deep green: white text passes 4.5:1 */
+  --tile4-bg: #3F7F3A; --tile4-fg: #FFFFFF;
   --display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* Type scale: size and weight carry the hierarchy */
@@ -41,8 +41,8 @@
   --accent: #6F96E6; --accent-text: #6F96E6; --accent2: #7CC4CA; --green: #95CC88;
   --quiet: #3A4A63; --aqua-light: #3F7078; --negative: #F0A58F;
   --tile-logo: #E8EEF6;
-  --tile1-bg: #2F4468; --tile1-fg: #FFFFFF; --tile2-bg: #6F96E6; --tile2-fg: #151E2C;
-  --tile3-bg: #7CC4CA; --tile3-fg: #151E2C; --tile4-bg: #95CC88; --tile4-fg: #151E2C;
+  --tile1-bg: #2F4468; --tile1-fg: #FFFFFF; --tile2-bg: #4373D2; --tile2-fg: #FFFFFF;
+  --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF; --tile4-bg: #3F7F3A; --tile4-fg: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -52,8 +52,8 @@
     --accent: #6F96E6; --accent-text: #6F96E6; --accent2: #7CC4CA; --green: #95CC88;
     --quiet: #3A4A63; --aqua-light: #3F7078; --negative: #F0A58F;
     --tile-logo: #E8EEF6;
-    --tile1-bg: #2F4468; --tile1-fg: #FFFFFF; --tile2-bg: #6F96E6; --tile2-fg: #151E2C;
-    --tile3-bg: #7CC4CA; --tile3-fg: #151E2C; --tile4-bg: #95CC88; --tile4-fg: #151E2C;
+    --tile1-bg: #2F4468; --tile1-fg: #FFFFFF; --tile2-bg: #4373D2; --tile2-fg: #FFFFFF;
+    --tile3-bg: #2B7F87; --tile3-fg: #FFFFFF; --tile4-bg: #3F7F3A; --tile4-fg: #FFFFFF;
   }
 }
 
@@ -459,4 +459,16 @@ body { font-weight: 400; -webkit-font-smoothing: antialiased; }
   .hero-tile { display: none; }
   .stats dd { font-size: 1.5rem; }
   .tagline { font-size: 1.1rem; }
+}
+
+/* ================= Round 5 ================= */
+/* Very wide screens: the content keeps growing; paragraphs, notes and hints keep their reading width */
+@media (min-width: 2000px) { :root { --page-w: 1920px; } .map { height: 600px; } }
+@media (min-width: 2400px) { :root { --page-w: 2200px; } .map { height: 680px; } }
+
+/* Phones: the back-to-top button is smaller and only shows while scrolling up, so it rarely sits over text */
+@media (max-width: 700px) {
+  .to-top { width: 40px; height: 40px; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); opacity: 0.94; }
+  .to-top .icon { width: 20px; height: 20px; }
+  .footer { padding-bottom: 72px; }      /* room so the button never covers the last lines */
 }
